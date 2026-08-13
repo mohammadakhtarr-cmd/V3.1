@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#A855F7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>باشگاه من</title>
+  <style>
+  @font-face{
+    font-family:'Vazirmatn';
+    src:url('Vazirmatn-var.woff2') format('woff2');
+    font-weight:100 900;font-display:swap;
+  }
+  @font-face{
+    font-family:'Material Icons Round';
+    font-style:normal;font-weight:400;
+    src:url('MaterialIconsRound.otf') format('opentype');
+    font-display:block;
+  }
+  .material-icons-round{
+    font-family:'Material Icons Round';font-weight:normal;font-style:normal;
+    font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;
+    display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;
+    -webkit-font-smoothing:antialiased;font-feature-settings:'liga';
+  }
+  :root{
+    --violet:#A855F7; --fuchsia:#EC4899; --mint:#2DD4BF; --green:#22C55E;
+    --amber:#F59E0B; --red:#EF4444; --sky:#38BDF8;
+    --grad: linear-gradient(135deg,var(--violet),var(--fuchsia));
+  }
+  html[data-theme="dark"]{
+    --bg:#0F0B14; --surface:#1A1420; --surface2:#221B2B; --border:rgba(255,255,255,.08);
+    --text:#F5F3F7; --muted:#9B8FA8; --shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+  html[data-theme="light"]{
+    --bg:#FAF7FC; --surface:#FFFFFF; --surface2:#F3EEF8; --border:rgba(20,10,30,.08);
+    --text:#1A1420; --muted:#78708A; --shadow: 0 10px 30px rgba(120,80,150,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Vazirmatn',Tahoma,sans-serif;}
+  .mono{font-family:'JetBrains Mono','Vazirmatn',monospace;}
+  body{background:var(--bg);color:var(--text);padding-bottom:88px;min-height:100vh;transition:background .25s,color .25s;}
+  body.athlete-mode{padding-bottom:0;}
+  body.athlete-mode .coach-only{display:none!important;}
+  button,input,select,textarea{color:inherit;}
+  a{color:inherit;text-decoration:none;}
+  ::-webkit-scrollbar{width:0;height:0;}
+  .muted{color:var(--muted);font-size:11px;line-height:1.9;}
+
+  /* ===== HEADER ===== */
+  .app-header{
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    padding:14px 18px; display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40;
+  }
+  .header-left{display:flex;align-items:center;gap:12px;}
+  .brand-avatar{width:46px;height:46px;border-radius:16px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;overflow:hidden;box-shadow:0 6px 18px rgba(168,85,247,.35);flex-shrink:0;}
+  .brand-avatar img{width:100%;height:100%;object-fit:cover;}
+  .header-left h1{font-size:16px;font-weight:800;}
+  .header-left p{font-size:11px;color:var(--muted);margin-top:2px;}
+  .header-right{display:flex;align-items:center;gap:6px;}
+  .icon-btn{background:var(--surface2);border:none;color:var(--text);width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .icon-btn .material-icons-round{font-size:20px;}
+  .icon-btn.sync-dirty{color:var(--amber);}
+  .icon-btn.sync-ok{color:var(--green);}
+
+  /* ===== VIEWS ===== */
+  .view{display:none; padding:0 0 20px;}
+  .view.active{display:block;}
+  .page-pad{padding:16px 16px 0;}
+
+  /* ===== HOME ===== */
+  .today-card{margin:16px;border-radius:22px;padding:20px 22px;background:var(--grad);color:#fff;box-shadow:0 12px 32px rgba(168,85,247,.32);display:flex;justify-content:space-between;align-items:center;}
+  .today-card .cal{font-size:13px;opacity:.85;margin-top:4px;}
+  .today-card h2{font-size:19px;font-weight:800;}
+  .today-card .material-icons-round{font-size:34px;opacity:.55;}
+  .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 16px 18px;}
+  .quick-item{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;box-shadow:var(--shadow);}
+  .quick-item .material-icons-round{font-size:22px;color:var(--violet);background:color-mix(in srgb,var(--violet) 14%, transparent);padding:9px;border-radius:12px;margin-bottom:6px;}
+  .quick-item span{display:block;font-size:10.5px;font-weight:600;}
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px 18px;}
+  .summary-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 4px;text-align:center;}
+  .summary-card .num{font-size:19px;font-weight:800;color:var(--violet);}
+  .summary-card .lab{font-size:9px;color:var(--muted);margin-top:3px;}
+  .section-header{display:flex;justify-content:space-between;align-items:center;margin:18px 16px 10px;}
+  .section-header h3{font-size:15px;font-weight:800;}
+  .section-header .link{font-size:12px;color:var(--violet);font-weight:600;}
+  .list-card{margin:0 16px;background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);}
+  .athlete-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--border);cursor:pointer;}
+  .athlete-row:last-child{border-bottom:none;}
+  .ava{width:42px;height:42px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--violet);overflow:hidden;flex-shrink:0;font-size:14px;}
+  .ava img{width:100%;height:100%;object-fit:cover;}
+  .row-info{flex:1;min-width:0;}
+  .row-info .name{font-size:14px;font-weight:700;}
+  .row-info .sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .bmi-chip{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:20px;white-space:nowrap;text-align:center;}
+
+  /* ===== EMPTY STATE ===== */
+  .empty{margin:16px;padding:36px 20px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--border);border-radius:18px;}
+  .empty .material-icons-round{font-size:34px;opacity:.5;margin-bottom:8px;}
+  .empty p{font-size:12.5px;line-height:1.9;}
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb, var(--surface) 92%, transparent);backdrop-filter:blur(18px);display:flex;justify-content:space-around;padding:7px 0 max(10px, env(safe-area-inset-bottom));border-top:1px solid var(--border);z-index:50;}
+  .nav-item{display:flex;flex-direction:column;align-items:center;background:none;border:none;color:var(--muted);font-size:9.5px;padding:5px 10px;gap:2px;font-weight:600;}
+  .nav-item .material-icons-round{font-size:22px;}
+  .nav-item.active{color:var(--violet);}
+
+  /* ===== FAB ===== */
+  .fab{position:fixed;bottom:78px;left:18px;width:56px;height:56px;border-radius:18px;background:var(--grad);color:#fff;border:none;font-size:26px;box-shadow:0 10px 26px rgba(168,85,247,.4);display:flex;align-items:center;justify-content:center;z-index:60;transition:transform .2s;}
+  .fab:active{transform:scale(.92);}
+  .fab.open{transform:rotate(45deg);}
+  .fab-menu{position:fixed;bottom:142px;left:18px;display:flex;flex-direction:column;gap:10px;z-index:59;opacity:0;pointer-events:none;transform:translateY(10px);transition:.2s;}
+  .fab-menu.open{opacity:1;pointer-events:auto;transform:translateY(0);}
+  .fab-menu-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);padding:9px 16px 9px 9px;border-radius:30px;box-shadow:var(--shadow);white-space:nowrap;font-size:12.5px;font-weight:700;}
+  .fab-menu-item .ico{width:32px;height:32px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;}
+  .fab-menu-item .ico .material-icons-round{font-size:17px;}
+
+  /* ===== MODAL ===== */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+  .modal-backdrop.open{display:flex;}
+  .modal-sheet{background:var(--bg);width:100%;max-width:480px;max-height:85vh;display:flex;flex-direction:column;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));animation:slideUp .25s ease;}
+  @keyframes slideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 14px;flex-shrink:0;}
+  .modal-title{font-size:17px;font-weight:800;margin-bottom:14px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;}
+  .field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:13.5px;}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--violet);}
+  .field-row{display:flex;gap:10px;}
+  .field-row .field{flex:1;}
+  .btn{width:100%;padding:13px;border:none;border-radius:14px;font-size:14.5px;font-weight:800;cursor:pointer;}
+  .btn-primary{background:var(--grad);color:#fff;}
+  .btn-secondary{background:var(--surface2);color:var(--text);}
+  .btn-danger{background:color-mix(in srgb, var(--red) 15%, transparent);color:var(--red);}
+  .btn-row{display:flex;gap:10px;margin-top:16px;}
+  .btn-row .btn{flex:1;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .chip{padding:6px 12px;border-radius:20px;background:var(--surface2);font-size:11.5px;font-weight:700;border:1px solid transparent;cursor:pointer;}
+  .chip.selected{background:var(--grad);color:#fff;}
+  .photo-picker{width:88px;height:88px;border-radius:22px;background:var(--surface2);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;position:relative;overflow:hidden;cursor:pointer;}
+  .photo-picker img{width:100%;height:100%;object-fit:cover;}
+  .photo-picker .material-icons-round{font-size:26px;color:var(--muted);}
+  .search-box{position:relative;display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:0 14px;box-shadow:0 6px 20px rgba(0,0,0,.08);transition:.2s;overflow:hidden;margin-bottom:10px;}
+  .search-box:focus-within{border-color:var(--violet);box-shadow:0 0 0 4px rgba(168,85,247,.12);}
+  .search-box input{width:100%;height:50px;border:0!important;outline:0!important;background:transparent!important;padding:0 42px 0 34px!important;font-size:14px;}
+  .search-box .material-icons-round{position:absolute;right:14px;color:var(--muted);pointer-events:none;}
+
+  /* ===== ATHLETE DETAIL ===== */
+  .profile-hero{margin:16px;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:20px;box-shadow:var(--shadow);text-align:center;}
+  .profile-photo{width:84px;height:84px;border-radius:50%;margin:0 auto 10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:var(--violet);overflow:hidden;position:relative;cursor:pointer;border:3px solid var(--violet);}
+  .profile-photo img{width:100%;height:100%;object-fit:cover;}
+  .profile-photo .edit-badge{position:absolute;bottom:-2px;left:-2px;width:26px;height:26px;background:var(--grad);border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);}
+  .profile-photo .edit-badge .material-icons-round{font-size:13px;color:#fff;}
+  .profile-hero h2{font-size:17px;font-weight:800;margin-bottom:2px;}
+  .profile-hero .meta{font-size:11.5px;color:var(--muted);}
+  .profile-stats{display:flex;justify-content:space-around;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+  .pstat b{display:block;font-size:16px;font-weight:800;}
+  .pstat span{font-size:10px;color:var(--muted);}
+  .gauge-wrap{margin:16px;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;box-shadow:var(--shadow);text-align:center;}
+  .gauge-wrap h3{font-size:13px;font-weight:800;margin-bottom:8px;color:var(--muted);}
+  .bmi-val{font-size:26px;font-weight:800;margin-top:6px;}
+  .bmi-label{font-size:12px;font-weight:700;margin-top:2px;}
+  .verdict-chip{display:inline-block;padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:800;margin-top:8px;}
+  .metric-rows{margin-top:14px;text-align:right;}
+  .metric-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--border);font-size:12.5px;}
+  .metric-row:last-child{border-bottom:none;}
+  .metric-row .mr-lab{color:var(--muted);}
+  .metric-row .mr-val{font-weight:800;text-align:left;}
+  .info-note{margin-top:12px;background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:11px;color:var(--muted);text-align:right;line-height:1.9;}
+  .info-note summary{cursor:pointer;font-weight:700;color:var(--text);}
+  .warn-note{margin-top:10px;background:color-mix(in srgb,var(--amber) 12%,transparent);border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);border-radius:12px;padding:9px 12px;font-size:11px;line-height:1.9;text-align:right;color:var(--amber);}
+
+  .tabbar{display:flex;gap:6px;margin:16px 16px 0;overflow-x:auto;padding-bottom:2px;}
+  .tab-btn{flex-shrink:0;padding:8px 15px;border-radius:12px;background:var(--surface2);font-size:12px;font-weight:700;border:1px solid transparent;cursor:pointer;color:var(--muted);}
+  .tab-btn.active{background:var(--grad);color:#fff;}
+  .tab-content{display:none;padding:14px 16px 0;}
+  .tab-content.active{display:block;}
+  .plan-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin-bottom:8px;}
+  .plan-item .pi-main{flex:1;}
+  .plan-item .pi-main .t{font-size:13px;font-weight:700;}
+  .plan-item .pi-main .s{font-size:11px;color:var(--muted);margin-top:2px;}
+  .pi-del{background:none;border:none;color:var(--muted);cursor:pointer;}
+  .add-row-btn{width:100%;padding:11px;border-radius:14px;border:1.5px dashed var(--violet);background:transparent;color:var(--violet);font-weight:700;font-size:12.5px;margin-bottom:14px;cursor:pointer;}
+  .habit-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px;}
+  .habit-row .h-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .habit-toggle{width:44px;height:26px;border-radius:20px;background:var(--surface2);position:relative;cursor:pointer;flex-shrink:0;}
+  .habit-toggle .dot{width:20px;height:20px;background:var(--muted);border-radius:50%;position:absolute;top:3px;right:3px;transition:.2s;}
+  .habit-toggle.on{background:var(--grad);}
+  .habit-toggle.on .dot{right:21px;background:#fff;}
+  .note-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px;position:relative;}
+  .note-card .n-date{font-size:10px;color:var(--muted);margin-bottom:4px;}
+  .note-card .n-text{font-size:13px;line-height:1.8;white-space:pre-wrap;}
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .photo-grid .pg-item{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--surface2);position:relative;}
+  .photo-grid .pg-item img{width:100%;height:100%;object-fit:cover;}
+  .photo-grid .pg-item .pg-date{position:absolute;bottom:0;right:0;left:0;background:rgba(0,0,0,.55);color:#fff;font-size:8.5px;text-align:center;padding:3px;}
+  .photo-grid .pg-item .pg-del{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .photo-grid .pg-item .pg-del .material-icons-round{font-size:14px;}
+  .photo-add{aspect-ratio:1;border-radius:14px;border:1.5px dashed var(--violet);display:flex;align-items:center;justify-content:center;color:var(--violet);cursor:pointer;}
+  .export-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px;}
+  .export-btn{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 4px;text-align:center;font-size:10.5px;font-weight:700;cursor:pointer;}
+  .export-btn .material-icons-round{font-size:19px;color:var(--violet);margin:0 auto 4px;display:block;}
+
+  /* ===== BANK LISTS ===== */
+  .group-title{font-size:12px;font-weight:800;color:var(--muted);margin:16px 16px 8px;}
+  .bank-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);}
+  .bank-item:last-child{border-bottom:none;}
+  .bank-icon{width:36px;height:36px;border-radius:11px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--violet);flex-shrink:0;}
+  .bank-icon .material-icons-round{font-size:17px;}
+  .bank-item .b-name{font-size:13px;font-weight:700;}
+  .bank-item .b-sub{font-size:10.5px;color:var(--muted);margin-top:1px;}
+  .bank-actions{display:flex;gap:4px;}
+  .mini-btn{background:var(--surface2);border:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;}
+  .mini-btn .material-icons-round{font-size:15px;}
+
+  /* ===== SETTINGS ===== */
+  .settings-block{margin:0 16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;}
+  .settings-block h4{font-size:12.5px;font-weight:800;margin-bottom:12px;color:var(--muted);}
+  .settings-title{display:flex;align-items:center;gap:9px;}
+  .settings-title .material-icons-round{color:var(--violet);}
+  .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);}
+  .settings-row:last-child{border-bottom:0;}
+  .switch{width:48px;height:28px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);position:relative;cursor:pointer;flex-shrink:0;}
+  .switch i{position:absolute;width:22px;height:22px;top:2px;right:3px;border-radius:50%;background:var(--muted);transition:.2s;}
+  .switch.on{background:rgba(168,85,247,.25);border-color:var(--violet);}
+  .switch.on i{right:22px;background:var(--violet);}
+  .theme-switch{display:flex;gap:8px;}
+  .theme-opt{flex:1;padding:12px;border-radius:14px;background:var(--surface2);text-align:center;font-size:12px;font-weight:700;cursor:pointer;border:2px solid transparent;}
+  .theme-opt.active{border-color:var(--violet);}
+  .code-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface2);border:1px dashed var(--violet);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:11px;}
+  .code-chip b{font-size:12.5px;letter-spacing:1px;direction:ltr;unicode-bidi:embed;word-break:break-all;}
+  .code-chip button{background:var(--grad);color:#fff;border:none;border-radius:9px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;}
+
+  /* ===== AUTH / LOGIN ===== */
+  .auth-overlay{position:fixed;inset:0;z-index:9000;background:var(--bg);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;}
+  .auth-overlay.show{display:flex;}
+  .auth-card{width:min(400px,100%);text-align:center;padding:26px 0 40px;}
+  .auth-logo{width:74px;height:74px;border-radius:24px;background:var(--grad);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:28px;box-shadow:0 10px 30px rgba(168,85,247,.4);overflow:hidden;}
+  .auth-logo img{width:100%;height:100%;object-fit:cover;}
+  .auth-card h2{font-size:17px;font-weight:800;margin-bottom:4px;}
+  .auth-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+  .profile-chip{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:11px 13px;margin-bottom:9px;cursor:pointer;text-align:right;}
+  .profile-chip .pc-ava{width:38px;height:38px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--violet);overflow:hidden;flex-shrink:0;font-size:13px;}
+  .profile-chip .pc-ava img{width:100%;height:100%;object-fit:cover;}
+  .profile-chip .pc-name{font-size:13.5px;font-weight:700;}
+  .profile-chip .pc-sub{font-size:10.5px;color:var(--muted);}
+  .profile-chip .pc-arrow{margin-right:auto;color:var(--muted);}
+  .pin-dots{display:flex;gap:10px;justify-content:center;margin:10px 0 16px;}
+  .pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);transition:.15s;}
+  .pin-dot.filled{background:var(--violet);border-color:var(--violet);transform:scale(1.08);}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto;}
+  .kp-key{height:58px;border-radius:16px;background:var(--surface);border:1px solid var(--border);font-size:20px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;}
+  .kp-key:active{background:var(--surface2);}
+  .kp-ok{background:var(--grad);color:#fff;border:none;font-size:22px;}
+  .auth-link{display:block;width:100%;background:none;border:none;color:var(--violet);font-size:12px;font-weight:700;margin-top:16px;cursor:pointer;}
+  .auth-link.ghost{color:var(--muted);font-weight:600;}
+  .shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .auth-divider{display:flex;align-items:center;gap:10px;margin:18px 0 10px;color:var(--muted);font-size:10.5px;}
+  .auth-divider:before,.auth-divider:after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* ===== PRINT PREVIEW ===== */
+  .print-options{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+  .print-options select{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:12px;min-width:90px;}
+  .page-badge{background:var(--surface2);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800;white-space:nowrap;}
+  #pvFrameWrap{background:#3a3342;border-radius:12px;overflow:hidden;display:flex;justify-content:center;padding:8px;}
+  #pvFrame{background:#fff;border:none;transform-origin:top center;box-shadow:0 6px 24px rgba(0,0,0,.4);}
+
+  /* ===== TOAST ===== */
+  .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);color:var(--text);padding:11px 20px;border-radius:14px;font-size:12.5px;font-weight:700;z-index:9500;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+  .measure-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;}
+  .measure-card{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:12px;}
+  .measure-card b{display:block;font-size:17px;}
+  .measure-card span{font-size:11px;color:var(--muted);}
+
+  @media (min-width:600px){
+    body{max-width:480px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border);}
+    .bottom-nav,.app-header{max-width:480px;left:50%;transform:translateX(-50%);}
+    .fab,.fab-menu{left:calc(50% - 240px + 18px);}
+  }
+
+  /* ===== REPORT (screen preview + print) ===== */
+  .report-page{background:#fff;color:#111;padding:22px;border:1px solid #bbb;font-family:Tahoma,Arial,sans-serif;}
+  .report-header{border:2px solid #222;padding:12px;margin-bottom:14px;text-align:center;}
+  .report-header h1{margin:0 0 5px;font-size:20px;}
+  .report-meta{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid #444;margin-bottom:12px;}
+  .report-meta div{padding:7px;border:1px solid #aaa;font-size:11px;}
+  .report-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:10px;}
+  .report-table th,.report-table td{border:1px solid #555;padding:7px;text-align:center;vertical-align:middle;}
+  .report-table th{background:#eee;font-weight:700;}
+  .report-section-title{border:1px solid #333;background:#eee;padding:7px;font-weight:700;margin-top:14px;}
+  @media print{
+    .report-page{border:0;padding:0;}
+    .report-table{break-inside:auto;}
+    .report-table tr{break-inside:avoid;page-break-inside:avoid;}
+    .report-section-title{break-after:avoid;page-break-after:avoid;}
+  }
+  @media print{
+    .app-header,.bottom-nav,.fab,.fab-menu,.tabbar,.export-grid,.no-print{display:none!important;}
+    body{padding:0;background:#fff;color:#000;}
+  }
+
+  /* ===== V3: فرم دو مرحله‌ای، اشتراک، تایمر، ورود یکپارچه ===== */
+  .form-details{margin:2px 0 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2px 12px 10px;}
+  .form-details summary{cursor:pointer;padding:10px 4px;font-size:12.5px;font-weight:700;color:var(--violet);list-style:none;}
+  .form-details summary::-webkit-details-marker{display:none;}
+  .form-details[open] summary{border-bottom:1px dashed var(--border);margin-bottom:10px;}
+  .btn-sm{width:auto!important;display:inline-flex!important;align-items:center;gap:6px;padding:8px 14px!important;font-size:12px!important;border-radius:10px!important;margin:0!important;}
+  .btn-sm .material-icons-round{font-size:15px;}
+  .vip-badge{display:inline-block;background:linear-gradient(135deg,#F59E0B,#EF4444);color:#fff;font-size:8px;padding:2px 6px;border-radius:7px;font-weight:800;vertical-align:middle;}
+  .plan-banner{margin:0 16px 14px;background:color-mix(in srgb,var(--amber) 10%,transparent);border:1px solid color-mix(in srgb,var(--amber) 32%,transparent);border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:10px;}
+  .plan-banner.show{display:flex;}
+  .plan-banner b{font-size:12.5px;}
+  .plan-banner .pb-sub{font-size:10.5px;color:var(--muted);margin-top:2px;}
+  .plan-banner button{background:var(--grad);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:11.5px;font-weight:800;cursor:pointer;flex-shrink:0;}
+  .demo-banner{display:none;align-items:center;gap:10px;background:linear-gradient(135deg,#F59E0B,#EF4444);color:#fff;padding:9px 14px;font-size:11px;font-weight:700;position:sticky;top:0;z-index:45;}
+  .demo-banner span{flex:1;}
+  .demo-exit{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:9px;padding:6px 12px;font-size:10.5px;font-weight:800;cursor:pointer;flex-shrink:0;}
+  .auth-tabs{display:flex;background:var(--surface2);border-radius:14px;padding:4px;margin-bottom:14px;}
+  .auth-tab{flex:1;padding:9px;border:none;background:none;border-radius:10px;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;}
+  .auth-tab.active{background:var(--grad);color:#fff;}
+  .timer-num{font-size:64px;font-weight:800;margin:10px 0;color:var(--violet);}
+  .timer-bar{height:10px;background:var(--surface2);border-radius:8px;overflow:hidden;margin-bottom:16px;}
+  .timer-fill{height:100%;background:var(--grad);width:100%;transition:width 1s linear;}
+  .upg-benefits{margin-bottom:12px;}
+  .upg-benefits>div{background:var(--surface2);border-radius:11px;padding:9px 12px;margin-bottom:6px;font-size:12px;font-weight:700;}
+  .upg-price{text-align:center;font-size:17px;font-weight:800;color:var(--violet);margin:6px 0 12px;}
+  .lic-pro{background:color-mix(in srgb,var(--green) 12%,transparent);border:1px solid color-mix(in srgb,var(--green) 35%,transparent);color:var(--green);border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:800;}
+  .lic-free{background:var(--surface2);border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.9;}
+  .staff-row{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+  .pi-check{background:none;border:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;flex-shrink:0;padding:0;}
+  .pi-check .material-icons-round{font-size:22px;}
+  .pi-check.on{color:var(--green);}
+  .plan-done{opacity:.62;}
+  .plan-done .pi-main .t{text-decoration:line-through;}
+  .totals-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 14px;}
+  .totals-row>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 4px;text-align:center;}
+  .totals-row span{display:block;font-size:9.5px;color:var(--muted);}
+  .totals-row b{font-size:13px;color:var(--violet);}
+  .totals-locked{background:var(--surface);border:1px dashed var(--amber);border-radius:12px;padding:10px 13px;font-size:11.5px;font-weight:700;color:var(--amber);margin:10px 0 14px;cursor:pointer;}
+  .rep-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:800;color:rgba(150,150,150,.13);transform:rotate(-24deg);pointer-events:none;z-index:5;}
+  .rep-totals{margin-top:6px;background:#f6f2fa;border:1px solid #999;padding:7px 10px;font-size:10px;font-weight:700;}
+
+
+  .asset-alert{display:none;background:color-mix(in srgb,var(--red) 18%,transparent);border-bottom:1px solid color-mix(in srgb,var(--red) 45%,transparent);color:var(--red);padding:10px 14px;font-size:11.5px;font-weight:700;line-height:2;position:sticky;top:0;z-index:46;}
+  .asset-alert.show{display:block;}
+
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- DEMO BANNER -->
+<div id="demoBanner" class="demo-banner">
+  <span>🎬 حالت نمایشی — داده‌ها واقعی نیستند</span>
+  <button class="demo-exit" onclick="openUpgrade('ارتقا به نسخه کامل')">⚡ خرید</button>
+  <button class="demo-exit" onclick="exitDemo()">خروج از دمو</button>
+</div>
+
+<!-- AUTH / LOGIN (یکپارچه) -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-logo" id="authLogo">ب</div>
+    <h2 id="authTitle">باشگاه من</h2>
+    <div class="auth-sub" id="authSub"></div>
+    <div class="auth-tabs" id="authTabs">
+      <button class="auth-tab active" id="tabCoach" onclick="authTab('coach')">مربی / کادر</button>
+      <button class="auth-tab" id="tabAthlete" onclick="authTab('athlete')">ورزشکار</button>
+    </div>
+    <div id="authBody"></div>
+  </div>
+</div>
+
+<!-- ASSET SELF-CHECK ALERT -->
+<div class="asset-alert" id="assetAlert"></div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-left">
+    <div class="brand-avatar" id="brandAvatar">ب</div>
+    <div>
+      <h1 id="hdrGymName">باشگاه من</h1>
+      <p id="hdrCoachName">مربی</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" id="syncBadge" onclick="openSyncTarget()" title="وضعیت همگام‌سازی"><span class="material-icons-round" id="syncIcon">cloud_off</span></button>
+    <button class="icon-btn coach-only" id="headerSettings" onclick="go('settings')"><span class="material-icons-round">settings</span></button>
+    <button class="icon-btn" id="logoutBtn" onclick="logout()" title="خروج" style="display:none"><span class="material-icons-round">logout</span></button>
+  </div>
+</header>
+
+<!-- HOME -->
+<section class="view active" id="view-home">
+  <div class="today-card">
+    <div>
+      <h2>سلام 👋</h2>
+      <div class="cal" id="todayJalali">—</div>
+    </div>
+    <span class="material-icons-round">event_note</span>
+  </div>
+  <div id="homePlanBanner" class="plan-banner"></div>
+  <div class="quick-actions coach-only">
+    <div class="quick-item" data-perm="athletes" onclick="go('athletes')"><span class="material-icons-round">people</span><span>ورزشکاران</span></div>
+    <div class="quick-item" data-perm="banks" onclick="go('exercises')"><span class="material-icons-round">fitness_center</span><span>حرکات</span></div>
+    <div class="quick-item" data-perm="banks" onclick="go('foods')"><span class="material-icons-round">restaurant</span><span>تغذیه</span></div>
+    <div class="quick-item" data-perm="templates" onclick="go('templates')"><span class="material-icons-round">assignment</span><span>قالب‌ها</span></div>
+    <div class="quick-item" data-perm="notes" onclick="go('notes')"><span class="material-icons-round">sticky_note_2</span><span>یادداشت‌ها</span></div>
+  </div>
+  <div class="summary" id="homeSummary"></div>
+  <div class="section-header"><h3>ورزشکاران اخیر</h3><a class="link" onclick="go('athletes')">مشاهده همه</a></div>
+  <div id="homeRecentAthletes"></div>
+</section>
+
+<!-- ATHLETES LIST -->
+<section class="view" id="view-athletes">
+  <div class="page-pad">
+    <div class="search-box"><input id="athleteSearch" placeholder="جستجوی ورزشکار…" oninput="renderAthletesList()"/><span class="material-icons-round">search</span></div>
+  </div>
+  <div id="athletesListWrap"></div>
+</section>
+
+<!-- ATHLETE DETAIL -->
+<section class="view" id="view-athlete-detail">
+  <div id="athleteDetailContent"></div>
+</section>
+
+<!-- MY VIEW (ATHLETE) -->
+<section class="view" id="view-my">
+  <div id="myView"></div>
+</section>
+
+<!-- EXERCISES -->
+<section class="view" id="view-exercises">
+  <div class="page-pad">
+    <div class="search-box"><input id="exSearch" placeholder="جستجوی حرکت…" oninput="renderExerciseBank()"/><span class="material-icons-round">search</span></div>
+    <button class="add-row-btn" onclick="openExerciseForm()">+ حرکت جدید</button>
+  </div>
+  <div id="exerciseBankWrap"></div>
+</section>
+
+<!-- FOODS -->
+<section class="view" id="view-foods">
+  <div class="page-pad">
+    <div class="search-box"><input id="foodSearch" placeholder="جستجوی غذا…" oninput="renderFoodBank()"/><span class="material-icons-round">search</span></div>
+    <button class="add-row-btn" onclick="openFoodForm()">+ غذای جدید</button>
+  </div>
+  <div id="foodBankWrap"></div>
+</section>
+
+<!-- TEMPLATES -->
+<section class="view" id="view-templates">
+  <div class="page-pad">
+    <button class="add-row-btn" onclick="openTemplateForm('workout')">+ قالب برنامه تمرینی</button>
+    <button class="add-row-btn" onclick="openTemplateForm('nutrition')">+ قالب برنامه غذایی</button>
+  </div>
+  <div id="templatesWrap"></div>
+</section>
+
+<!-- NOTES -->
+<section class="view" id="view-notes">
+  <div class="page-pad">
+    <button class="add-row-btn" onclick="openNoteForm()">+ یادداشت جدید</button>
+  </div>
+  <div id="notesWrap"></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="view-settings">
+  <div class="page-pad">
+    <div class="settings-block" id="blockGym">
+      <h4 class="settings-title"><span class="material-icons-round">business</span>اطلاعات باشگاه</h4>
+      <div class="photo-picker" id="logoPicker" onclick="document.getElementById('logoInput').click()"><span class="material-icons-round">add_a_photo</span></div>
+      <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)"/>
+      <div class="field"><label>نام باشگاه</label><input id="setGymName"/></div>
+      <div class="field"><label>نام مربی</label><input id="setCoachName"/></div>
+      <div class="field"><label>شعار</label><input id="setSlogan"/></div>
+      <div class="field"><label>شماره تماس باشگاه</label><input id="setGymPhone" inputmode="tel"/></div>
+      <div class="field"><label>آدرس / راه ارتباطی</label><input id="setGymAddress"/></div>
+      <button class="btn btn-primary" onclick="saveGymSettings()">ذخیره اطلاعات باشگاه</button>
+    </div>
+    <div class="settings-block" id="blockTheme">
+      <h4 class="settings-title"><span class="material-icons-round">palette</span>ظاهر برنامه</h4>
+      <div class="theme-switch"><div class="theme-opt" id="themeOptLight" onclick="setTheme('light')">☀️ روشن</div><div class="theme-opt" id="themeOptDark" onclick="setTheme('dark')">🌙 تاریک</div><div class="theme-opt" id="themeOptSystem" onclick="setTheme('system')">📱 سیستم</div></div>
+    </div>
+    <div class="settings-block" id="blockPrint">
+      <h4 class="settings-title"><span class="material-icons-round">print</span>چاپ و گزارش</h4>
+      <div class="settings-row"><span>نمایش لوگو در گزارش</span><div class="switch" id="optLogo" onclick="toggleReportOpt('logo')"><i></i></div></div>
+      <div class="settings-row"><span>نمایش اطلاعات مربی</span><div class="switch" id="optCoach" onclick="toggleReportOpt('coach')"><i></i></div></div>
+      <div class="settings-row"><span>نمایش تماس باشگاه</span><div class="switch" id="optContact" onclick="toggleReportOpt('contact')"><i></i></div></div>
+      <div class="settings-row"><span>نمایش عکس پیشرفت</span><div class="switch" id="optPhotos" onclick="toggleReportOpt('photos')"><i></i></div></div>
+      <div class="settings-row"><span>نمایش شماره صفحه</span><div class="switch" id="optPage" onclick="toggleReportOpt('page')"><i></i></div></div>
+      <div class="field-row">
+        <div class="field"><label>اندازه کاغذ</label><select id="setPaper" onchange="saveReportSetting()"><option value="A4">A4</option><option value="A5">A5</option></select></div>
+        <div class="field"><label>جهت صفحه</label><select id="setOrientation" onchange="saveReportSetting()"><option value="portrait">عمودی</option><option value="landscape">افقی</option></select></div>
+      </div>
+      <div class="muted" style="margin-top:8px">چاپ به‌صورت هوشمند سعی می‌کند برنامه را در یک صفحه جا کند (قابل تنظیم در پیش‌نمایش چاپ).</div>
+    </div>
+    <div class="settings-block" id="blockSecurity">
+      <h4 class="settings-title"><span class="material-icons-round">lock</span>امنیت و قفل برنامه</h4>
+      <div class="settings-row"><div><b>قفل برنامه</b><div class="muted">پس از خروج یا بیکاری تعیین‌شده قفل می‌شود</div></div><div class="switch" id="optLock" onclick="toggleLock()"><i></i></div></div>
+      <div class="field"><label>زمان قفل خودکار (بر اساس بیکاری)</label><select id="lockTimeout" onchange="saveSecuritySetting()"><option value="0">فقط هنگام خروج</option><option value="1">۱ دقیقه</option><option value="5">۵ دقیقه</option><option value="15">۱۵ دقیقه</option></select></div>
+      <div class="field-row">
+        <div class="field"><label>PIN مربی</label><input id="setCoachPin" inputmode="numeric" maxlength="6" placeholder="۴ تا ۶ رقم — خالی = بدون تغییر"/></div>
+        <div class="field"><label>تکرار PIN</label><input id="setCoachPin2" inputmode="numeric" maxlength="6" placeholder="تکرار"/></div>
+      </div>
+      <button class="btn btn-secondary" onclick="saveCoachPin()">🔢 تنظیم / تغییر PIN مربی</button>
+      <button class="btn btn-secondary" style="margin-top:10px" id="bioBtn" onclick="registerBiometric()">👆 فعال‌سازی اثر انگشت / Face ID</button>
+      <div class="muted" style="margin-top:8px">اثر انگشت فقط روی HTTPS کار می‌کند. در اندروید از بیومتریک دستگاه و در iPhone از Face ID / Touch ID استفاده می‌شود. PIN روش پشتیبان است.</div>
+    </div>
+    <div class="settings-block" id="blockSync">
+      <h4 class="settings-title"><span class="material-icons-round">cloud_sync</span>اتصال آنلاین و همگام‌سازی</h4>
+      <div class="field"><label>آدرس سرور</label><input id="syncServer" placeholder="https://example.com:3000" inputmode="url" onchange="saveSyncSettings()"/></div>
+      <div id="clubCodeBox"></div>
+      <div class="settings-row"><span>همگام‌سازی خودکار</span><div class="switch" id="optAutoSync" onclick="toggleAutoSync()"><i></i></div></div>
+      <button class="btn btn-primary" onclick="syncNow(true)">🔄 همگام‌سازی اکنون</button>
+      <div class="muted" id="syncStatusLine" style="margin-top:8px"></div>
+      <div class="muted" style="margin-top:6px">برنامه کاملاً آفلاین هم کار می‌کند؛ هر وقت سرور آنلاین بود، تغییرات خودکار سینک می‌شوند.</div>
+    </div>
+    <div class="settings-block" id="blockBackup">
+      <h4 class="settings-title"><span class="material-icons-round">backup</span>پشتیبان‌گیری و داده‌ها</h4>
+      <button class="btn btn-secondary" style="margin-bottom:10px" onclick="backupData()">⬇️ دانلود فایل پشتیبان</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('restoreInput').click()">⬆️ بازیابی از فایل پشتیبان</button>
+      <input type="file" id="restoreInput" accept="application/json" style="display:none" onchange="restoreData(event)"/>
+      <button class="btn btn-danger" style="margin-top:10px" onclick="clearAllData()">🗑️ پاک‌سازی کامل اطلاعات</button>
+    </div>
+        <div class="settings-block" id="blockLic">
+      <h4 class="settings-title"><span class="material-icons-round">workspace_premium</span>اشتراک و نسخه حرفه‌ای</h4>
+      <div id="licBox"></div>
+      <div class="muted" id="licDevices" style="margin-top:8px"></div>
+    </div>
+    <div class="settings-block" id="blockStaff">
+      <h4 class="settings-title"><span class="material-icons-round">group</span>کادر و دستیاران</h4>
+      <div class="muted" style="margin-bottom:8px">برای دستیارها نام کاربری و رمز بساز و مشخص کن به کدام قسمت‌ها دسترسی داشته باشند.</div>
+      <div id="staffList"></div>
+      <button class="btn btn-secondary" style="margin-top:10px" onclick="openStaffForm()">+ دستیار جدید</button>
+    </div>
+    <div class="settings-block" id="blockAcc">
+      <h4 class="settings-title"><span class="material-icons-round">badge</span>حساب مربی</h4>
+      <div id="accBox"></div>
+    </div>
+    <div class="settings-block">
+      <h4 class="settings-title"><span class="material-icons-round">info</span>درباره برنامه</h4>
+      <div class="muted">باشگاه من — مدیریت برنامه ورزشی و تغذیه<br/>نسخه V3.0.0</div>
+      <button class="btn btn-danger" style="margin-top:12px" onclick="logout()">خروج از حساب</button>
+    </div>
+  </div>
+</section>
+
+<!-- STATIC INPUTS -->
+<input type="file" id="progPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleProgressPhotoUpload(event)"/>
+
+<!-- FAB -->
+<div class="fab-menu coach-only" id="fabMenu">
+  <div class="fab-menu-item" onclick="closeFab();openAthleteForm();"><div class="ico"><span class="material-icons-round">person_add</span></div>ورزشکار جدید</div>
+  <div class="fab-menu-item" onclick="closeFab();go('exercises');openExerciseForm();"><div class="ico"><span class="material-icons-round">fitness_center</span></div>حرکت جدید</div>
+  <div class="fab-menu-item" onclick="closeFab();go('foods');openFoodForm();"><div class="ico"><span class="material-icons-round">restaurant</span></div>غذای جدید</div>
+</div>
+<button class="fab coach-only" id="fabBtn" onclick="toggleFab()"><span class="material-icons-round">add</span></button>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav coach-only" id="bottomNav">
+  <button class="nav-item active" data-view="home" onclick="go('home')"><span class="material-icons-round">home</span>خانه</button>
+  <button class="nav-item" data-view="athletes" onclick="go('athletes')"><span class="material-icons-round">people</span>ورزشکاران</button>
+  <button class="nav-item" data-view="exercises" onclick="go('exercises')"><span class="material-icons-round">fitness_center</span>حرکات</button>
+  <button class="nav-item" data-view="foods" onclick="go('foods')"><span class="material-icons-round">restaurant</span>تغذیه</button>
+  <button class="nav-item" data-view="settings" onclick="go('settings')"><span class="material-icons-round">settings</span>تنظیمات</button>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal-sheet" id="modalSheet"></div>
+</div>
+
+<!-- PRINT PREVIEW MODAL -->
+<div class="modal-backdrop" id="printModal" onclick="if(event.target===this)closePrintPreview()">
+  <div class="modal-sheet" style="max-width:560px">
+    <div class="modal-handle"></div>
+    <div class="modal-title">پیش‌نمایش چاپ</div>
+    <div class="print-options">
+      <select id="pvPaper" onchange="pvChange()"><option value="A4">A4</option><option value="A5">A5</option></select>
+      <select id="pvOrient" onchange="pvChange()"><option value="portrait">عمودی</option><option value="landscape">افقی</option></select>
+      <span class="page-badge" id="pvPages">—</span>
+    </div>
+    <div id="pvFrameWrap"><iframe id="pvFrame" title="پیش‌نمایش چاپ"></iframe></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-secondary" onclick="closePrintPreview()">بستن</button>
+      <button class="btn btn-secondary" onclick="exportPDF(window._pvId)">PDF</button>
+      <button class="btn btn-primary" onclick="pvPrint()">🖨 شروع چاپ</button>
+    </div>
+  </div>
+</div>
+
+<!-- REST TIMER MODAL -->
+<div class="modal-backdrop" id="timerModal" onclick="if(event.target===this)stopTimer()">
+  <div class="modal-sheet" style="max-width:340px;text-align:center">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="timerTitle">استراحت</div>
+    <div class="timer-num mono" id="timerNum">۶۰</div>
+    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="addTimer(15)">+۱۵ ثانیه</button>
+      <button class="btn btn-primary" onclick="toggleTimerPause()" id="timerPauseBtn">توقف</button>
+    </div>
+    <button class="btn btn-secondary" style="margin-top:10px" onclick="stopTimer()">پایان و بستن</button>
+  </div>
+</div>
+
+<!-- UPGRADE MODAL -->
+<div class="modal-backdrop" id="upgradeModal" onclick="if(event.target===this)closeUpgrade()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚡ ارتقا به نسخه حرفه‌ای</div>
+    <div class="muted" id="upgReason" style="margin-bottom:12px"></div>
+    <div class="upg-benefits">
+      <div>✅ ورزشکار نامحدود <span class="muted">(رایگان: ۳ نفر)</span></div>
+      <div>✅ قالب و عکس پیشرفت نامحدود</div>
+      <div>✅ تایمر استراحت بین ست‌ها</div>
+      <div>✅ محاسبه کالری و ماکرو برنامه غذایی</div>
+      <div>✅ لینک آنلاین برنامه برای هر ورزشکار</div>
+      <div>✅ استفاده تا ۶ دستگاه</div>
+    </div>
+    <div class="upg-price" id="upgPrice"></div>
+    <div class="code-chip"><div>کد باشگاه (برای خرید بفرست):<br/><b class="mono" id="upgClubId">—</b></div><button onclick="copyClubCode()">کپی</button></div>
+    <div class="field"><label>کد فعالسازی</label><input id="actCode" class="mono" dir="ltr" placeholder="PRO-365-XXXXXXXX"/></div>
+    <button class="btn btn-primary" onclick="activateLicense()">فعال‌سازی نسخه حرفه‌ای</button>
+    <div class="muted" id="upgNote" style="margin-top:8px"></div>
+    <button class="auth-link ghost" onclick="closeUpgrade()">بعداً</button>
+  </div>
+</div>
+
+<canvas id="hiddenCanvas" style="display:none"></canvas>
+
+<!-- LOCAL LIBRARIES (offline) -->
+<script src="chart.umd.min.js"></script>
+<script src="html2canvas.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+
+<!-- APP SCRIPT -->
+<script>
+/* ================= UTILS ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2400);}
+function faDigits(n){if(n==null||n==='')return '';const f=['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];return String(n).replace(/[0-9]/g,d=>f[d]);}
+function initials(name){return (name||'؟').trim().charAt(0);}
+async function sha256(text){if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}let h=0;for(let i=0;i<text.length;i++){h=((h<<5)-h+text.charCodeAt(i))|0;}return 'fallback-'+h;}
+
+/* Compress Image Helper to Prevent LocalStorage Quota Exceeded */
+function compressImage(file, maxWidth = 800, maxHeight = 800, quality = 0.7) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > h) { if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; } }
+        else { if (h > maxHeight) { w = Math.round((w * maxHeight) / h); h = maxHeight; } }
+        const canvas = $('#hiddenCanvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror=()=>resolve('');
+      img.src = e.target.result;
+    };
+    reader.onerror=()=>resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ================= JALALI CALENDAR ================= */
+function gregorianToJalali(gy,gm,gd){
+  const g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+  let jy = (gy<=1600)?0:979; gy -= (gy<=1600)?621:1600;
+  let gy2=(gm>2)?(gy+1):gy;
+  let days=(365*gy)+parseInt((gy2+3)/4)-parseInt((gy2+99)/100)+parseInt((gy2+399)/400)-80+gd+g_d_m[gm-1];
+  jy+=33*parseInt(days/12053); days%=12053;
+  jy+=4*parseInt(days/1461); days%=1461;
+  if(days>365){jy+=parseInt((days-1)/365); days=(days-1)%365;}
+  let jm=(days<186)?1+parseInt(days/31):7+parseInt((days-186)/30);
+  let jd=1+((days<186)?(days%31):((days-186)%30));
+  return [jy,jm,jd];
+}
+const JMONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+function todayJalali(){const d=new Date();return gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function todayJalaliStr(){const[jy,jm,jd]=todayJalali();return `${faDigits(jd)} ${JMONTHS[jm-1]} ${faDigits(jy)}`;}
+function todayJalaliKey(){const[jy,jm,jd]=todayJalali();return `${jy}/${String(jm).padStart(2,'0')}/${String(jd).padStart(2,'0')}`;}
+function jalaliKeyToLabel(key){if(!key)return '—';const p=key.split('/');if(p.length<3)return esc(key);const[jy,jm,jd]=p.map(Number);return `${faDigits(jd)} ${JMONTHS[jm-1]} ${faDigits(jy)}`;}
+
+/* ================= DB (localStorage + sync records) ================= */
+const DB_PREFIX=(()=>{try{return localStorage.getItem('gym_mode')==='demo'?'gym_demo_':'gym_';}catch(e){return 'gym_';}})();
+function isDemo(){return DB_PREFIX==='gym_demo_';}
+const DB_KEYS=['gymSettings','athletes','exercises','foods','athletePlans','weightHistory','bodyMeasurements','progressPhotos','habits','sessionNotes','templates','generalNotes','theme','reportSettings','securitySettings','coachAccount','staffList','license'];
+const SYNC_KEYS=['sync','syncmeta','syncdirty'];
+function dbGet(k,def){try{const v=localStorage.getItem(DB_PREFIX+k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function dbSet(k,v){try{localStorage.setItem(DB_PREFIX+k,JSON.stringify(v));}catch(e){toast('حافظه مرورگر پر شده است! سعی کن عکس‌ها را کمتر کنی.');}}
+
+/* ================= اشتراک / لایسنس (برای تغییر قیمت همین‌جا را عوض کن) ================= */
+const LIMITS={athletes:3,templates:2,photos:3,devicesFree:2,devicesPro:6};
+const PRICING={amount:'۲۹۹٬۰۰۰ تومان / سالانه',contact:'برای خرید، کد باشگاه را برای پشتیبانی بفرست و بعد از پرداخت، کد فعال‌سازی را دریافت کن.',note:'کد فعال‌سازی فقط برای کد باشگاه خودت کار می‌کند.'};
+function licenseInfo(){return dbGet('license',null);}
+function isPro(){
+  if(isDemo())return true;
+  const l=licenseInfo();
+  if(!l||l.plan!=='pro')return false;
+  if(l.expiresAt&&Date.now()>l.expiresAt)return false;
+  if(l.verifiedAt&&Date.now()-l.verifiedAt>15*864e5)return false;
+  return true;
+}
+function openUpgrade(reason){
+  const r=reason||'این بخش در نسخه رایگان محدود است';
+  const upg=$('#upgReason'); if(upg)upg.textContent=r;
+  const price=$('#upgPrice'); if(price)price.textContent='قیمت: '+PRICING.amount;
+  const note=$('#upgNote'); if(note)note.textContent=PRICING.contact+' '+PRICING.note;
+  const cfg=syncConfig();
+  const cid=$('#upgClubId');
+  if(cid)cid.textContent=(cfg.clubId&&cfg.secret)?(cfg.clubId+'.'+cfg.secret):'— اول در تنظیمات به سرور وصل شو و کد باشگاه بساز';
+  const act=$('#actCode'); if(act)act.value='';
+  $('#upgradeModal').classList.add('open');
+}
+function closeUpgrade(){$('#upgradeModal').classList.remove('open');}
+function requirePro(feature){ if(isPro()||isDemo())return true; openUpgrade(feature); return false; }
+
+/* ================= تایمر استراحت ================= */
+let _timer=null;
+function startRestTimer(sec,name){
+  const s=Math.max(5,Math.round(+sec||60));
+  $('#timerTitle').textContent='استراحت'+(name?' — '+name:'');
+  _timer={left:s,total:s,paused:false};
+  $('#timerModal').classList.add('open');
+  renderTimer();
+  clearInterval(_timer&&_timer.int);
+  _timer.int=setInterval(()=>{
+    if(!_timer)return;
+    if(_timer.paused)return;
+    _timer.left--;
+    renderTimer();
+    if(_timer.left<=0){const done=_timer;stopTimer();beepTimer();}
+  },1000);
+}
+function renderTimer(){
+  if(!_timer)return;
+  $('#timerNum').textContent=faDigits(_timer.left);
+  $('#timerFill').style.width=Math.max(0,Math.min(100,(_timer.left/_timer.total)*100))+'%';
+}
+function toggleTimerPause(){ if(!_timer)return; _timer.paused=!_timer.paused; $('#timerPauseBtn').textContent=_timer.paused?'ادامه':'توقف'; }
+function addTimer(s){ if(!_timer)return; _timer.left+=s; renderTimer(); }
+function stopTimer(){
+  if(_timer){clearInterval(_timer.int);_timer=null;}
+  $('#timerModal').classList.remove('open');
+}
+function beepTimer(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const beep=(t,f,dur)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.001,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,ctx.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+dur);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+dur+.05);};
+    beep(0,880,.25);beep(.35,880,.25);beep(.7,1174,.4);
+  }catch(e){}
+}
+
+/* ================= اثر انگشت دستگاه ================= */
+function fpHash(s){let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0;}return (h>>>0).toString(36);}
+function deviceFingerprint(){
+  const c={};
+  try{c.screen=screen.width+'x'+screen.height+'x'+screen.colorDepth;}catch(e){}
+  try{c.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  try{c.lang=(navigator.language||'')+'|'+(navigator.languages||[]).join(',');}catch(e){}
+  try{c.cores=String(navigator.hardwareConcurrency||0);}catch(e){}
+  try{c.platform=navigator.platform||'';}catch(e){}
+  try{c.ua=navigator.userAgent||'';}catch(e){}
+  try{const gl=document.createElement('canvas').getContext('webgl');c.gl=(gl?(gl.getParameter(gl.RENDERER)+'|'+gl.getParameter(gl.VENDOR)):'none');}catch(e){}
+  try{const cv=document.createElement('canvas');cv.width=220;cv.height=40;const x=cv.getContext('2d');x.textBaseline='top';x.font='14px Vazirmatn,Arial';x.fillStyle='#a55';x.fillText('باشگاه من ۱۲۳٫۴۵',4,4);for(let i=0;i<25;i++){x.fillStyle='rgb('+(i*9%255)+',90,160)';x.fillRect((i*8)%200,20,4,12);}c.canvas=fpHash(cv.toDataURL());}catch(e){}
+  return c;
+}
+
+function defaultExercises(){
+  return [
+    {id:uid(),name:'اسکوات با هالتر',group:'پا'},{id:uid(),name:'پرس پا',group:'پا'},
+    {id:uid(),name:'لانگ',group:'پا'},{id:uid(),name:'پشت پا دستگاه',group:'پا'},
+    {id:uid(),name:'پرس سینه هالتر',group:'سینه'},{id:uid(),name:'پرس بالاسینه دمبل',group:'سینه'},
+    {id:uid(),name:'قفسه سینه دمبل',group:'سینه'},{id:uid(),name:'زیربغل هالتر خم',group:'پشت'},
+    {id:uid(),name:'زیربغل قایقی',group:'پشت'},{id:uid(),name:'لت پول دان',group:'پشت'},
+    {id:uid(),name:'پرس سرشانه دمبل',group:'شانه'},{id:uid(),name:'نشر جانب',group:'شانه'},
+    {id:uid(),name:'جلو بازو هالتر',group:'بازو'},{id:uid(),name:'پشت بازو سیم‌کش',group:'بازو'},
+    {id:uid(),name:'کرانچ شکم',group:'شکم'},{id:uid(),name:'پلانک',group:'شکم'}
+  ];
+}
+function defaultFoods(){
+  return [
+    {id:uid(),name:'برنج پخته',unit:'قاشق غذاخوری',amount:8,cat:'کربوهیدرات',facts:{kcal:60,protein:1.5,carbs:13,fat:0.2}},
+    {id:uid(),name:'سینه مرغ گریل',unit:'گرم',amount:150,cat:'پروتئین',facts:{kcal:247,protein:46,carbs:0,fat:5}},
+    {id:uid(),name:'تخم‌مرغ',unit:'عدد',amount:2,cat:'پروتئین',facts:{kcal:155,protein:13,carbs:1,fat:11}},
+    {id:uid(),name:'نان سنگک',unit:'کف دست',amount:1,cat:'کربوهیدرات',facts:{kcal:110,protein:3.5,carbs:21,fat:0.8}},
+    {id:uid(),name:'آب',unit:'لیوان',amount:7,cat:'مایعات'},
+    {id:uid(),name:'ماست کم‌چرب',unit:'لیوان',amount:1,cat:'لبنیات',facts:{kcal:140,protein:13,carbs:17,fat:4}},
+    {id:uid(),name:'روغن زیتون',unit:'قاشق چای‌خوری',amount:1,cat:'چربی مفید',facts:{kcal:40,protein:0,carbs:0,fat:4.5}},
+    {id:uid(),name:'موز',unit:'عدد',amount:1,cat:'میوه',facts:{kcal:105,protein:1.3,carbs:27,fat:0.4}},
+    {id:uid(),name:'بادام خام',unit:'عدد',amount:10,cat:'چربی مفید',facts:{kcal:69,protein:2.5,carbs:2.4,fat:6}},
+    {id:uid(),name:'پنیر کم‌چرب',unit:'برش',amount:1,cat:'لبنیات',facts:{kcal:49,protein:7,carbs:1,fat:2}}
+  ];
+}
+function defaultHabitList(){return [{id:'h1',name:'آب‌رسانی کافی'},{id:'h2',name:'خواب کافی'},{id:'h3',name:'تغذیه طبق برنامه'},{id:'h4',name:'انجام تمرین امروز'}];}
+
+let gymSettings=dbGet('gymSettings',{gymName:'باشگاه من',coachName:'مربی',slogan:'',logo:'',phone:'',address:''});
+let athletes=dbGet('athletes',[]);
+let exercises=dbGet('exercises',null); if(exercises===null){exercises=defaultExercises();dbSet('exercises',exercises);}
+let foods=dbGet('foods',null); if(foods===null){foods=defaultFoods();dbSet('foods',foods);}
+let athletePlans=dbGet('athletePlans',{});
+let weightHistory=dbGet('weightHistory',{});
+let bodyMeasurements=dbGet('bodyMeasurements',{});
+let reportSettings=dbGet('reportSettings',null)||{};
+reportSettings=Object.assign({logo:true,coach:true,contact:true,photos:false,page:true,paper:'A4',orientation:'portrait'},reportSettings);
+let securitySettings=dbGet('securitySettings',{enabled:false,timeout:0,pinHash:'',biometric:false,credentialId:''});
+let progressPhotos=dbGet('progressPhotos',{});
+let habits=dbGet('habits',{});
+let sessionNotes=dbGet('sessionNotes',{});
+let templates=dbGet('templates',{workout:[],nutrition:[]});
+let generalNotes=dbGet('generalNotes',[]);
+let coachAccount=dbGet('coachAccount',null);
+let staffList=dbGet('staffList',[]);
+
+/* sync metadata: per-record updatedAt + dirty flags */
+let syncMeta=dbGet('syncmeta',{});
+let syncDirty=dbGet('syncdirty',{});
+function syncConfig(){return dbGet('sync',{serverUrl:'',clubId:'',secret:'',auto:false,lastSyncAt:0});}
+
+/* build flat sync records from current state */
+function buildRecs(){
+  const recs={};
+  recs['gymSettings']=gymSettings;
+  recs['reportSettings']=reportSettings;
+  recs['securitySettings']=securitySettings;
+  recs['coachAccount']=coachAccount;
+  recs['staffList']=staffList;
+  recs['exercises']=exercises;
+  recs['foods']=foods;
+  recs['templates']=templates;
+  recs['generalNotes']=generalNotes;
+  athletes.forEach(a=>{recs['athlete:'+a.id]=a;});
+  Object.keys(athletePlans).forEach(id=>{if(athletePlans[id])recs['plan:'+id]=athletePlans[id];});
+  Object.keys(weightHistory).forEach(id=>{recs['weight:'+id]=weightHistory[id];});
+  Object.keys(bodyMeasurements).forEach(id=>{recs['meas:'+id]=bodyMeasurements[id];});
+  Object.keys(progressPhotos).forEach(id=>{recs['photos:'+id]=progressPhotos[id];});
+  Object.keys(habits).forEach(id=>{recs['habits:'+id]=habits[id];});
+  Object.keys(sessionNotes).forEach(id=>{recs['snotes:'+id]=sessionNotes[id];});
+  return recs;
+}
+const lastJson={};
+function initLastJson(){const recs=buildRecs();for(const[id,v]of Object.entries(recs))lastJson[id]=JSON.stringify(v);}
+
+/* persist everything; marks changed records dirty for sync */
+function persistAll(){
+  const now=Date.now();
+  const recs=buildRecs();
+  for(const[id,v]of Object.entries(recs)){
+    const json=JSON.stringify(v);
+    if(lastJson[id]!==json){
+      lastJson[id]=json;
+      const t=Math.max(now,(syncMeta[id]||0)+1);
+      syncMeta[id]=t; syncDirty[id]=t;
+    }
+  }
+  dbSet('gymSettings',gymSettings);dbSet('athletes',athletes);dbSet('exercises',exercises);dbSet('foods',foods);
+  dbSet('athletePlans',athletePlans);dbSet('weightHistory',weightHistory);dbSet('bodyMeasurements',bodyMeasurements);dbSet('progressPhotos',progressPhotos);
+  dbSet('habits',habits);dbSet('sessionNotes',sessionNotes);dbSet('templates',templates);dbSet('generalNotes',generalNotes);dbSet('reportSettings',reportSettings);dbSet('securitySettings',securitySettings);
+  dbSet('coachAccount',coachAccount);dbSet('staffList',staffList);
+  dbSet('syncmeta',syncMeta);dbSet('syncdirty',syncDirty);
+  updateSyncUI(); scheduleAutoSync();
+}
+function recValue(id){
+  const [type,aid]=id.split(':');
+  if(type==='athlete')return athletes.find(a=>a.id===aid);
+  const map={gymSettings,reportSettings,securitySettings,exercises,foods,templates,generalNotes,coachAccount,staffList};
+  if(map[type])return map[type];
+  const m2={plan:athletePlans,weight:weightHistory,meas:bodyMeasurements,photos:progressPhotos,habits:habits,snotes:sessionNotes};
+  if(m2[type])return m2[type][aid];
+  return undefined;
+}
+function applyRec(id,v,t){
+  if(typeof t!=='number')return;
+  if(t<=(syncMeta[id]||0))return; /* older/equal — ignore */
+  const [type,aid]=id.split(':');
+  syncMeta[id]=t; lastJson[id]=JSON.stringify(v); delete syncDirty[id];
+  if(type==='athlete'){
+    const idx=athletes.findIndex(a=>a.id===aid);
+    if(idx>=0)athletes[idx]=v; else athletes.push(v);
+    dbSet('athletes',athletes);
+  } else if(type==='plan'){athletePlans[aid]=v;dbSet('athletePlans',athletePlans);}
+  else if(type==='weight'){weightHistory[aid]=v;dbSet('weightHistory',weightHistory);}
+  else if(type==='meas'){bodyMeasurements[aid]=v;dbSet('bodyMeasurements',bodyMeasurements);}
+  else if(type==='photos'){progressPhotos[aid]=v;dbSet('progressPhotos',progressPhotos);}
+  else if(type==='habits'){habits[aid]=v;dbSet('habits',habits);}
+  else if(type==='snotes'){sessionNotes[aid]=v;dbSet('sessionNotes',sessionNotes);}
+  else if(type==='gymSettings'){gymSettings=v;dbSet('gymSettings',v);applyGymBrand();}
+  else if(type==='reportSettings'){reportSettings=Object.assign({logo:true,coach:true,contact:true,photos:false,page:true,paper:'A4',orientation:'portrait'},v);dbSet('reportSettings',reportSettings);}
+  else if(type==='securitySettings'){securitySettings=v;dbSet('securitySettings',v);}
+  else if(type==='coachAccount'){coachAccount=v;dbSet('coachAccount',v);}
+  else if(type==='staffList'){staffList=v||[];dbSet('staffList',staffList);}
+  else if(type==='exercises'){exercises=v;dbSet('exercises',v);}
+  else if(type==='foods'){foods=v;dbSet('foods',v);}
+  else if(type==='templates'){templates=v;dbSet('templates',v);}
+  else if(type==='generalNotes'){generalNotes=v;dbSet('generalNotes',v);}
+  dbSet('syncmeta',syncMeta); dbSet('syncdirty',syncDirty);
+}
+
+/* ================= BODY METRICS (علمی) ================= */
+function calcBMI(w,h){if(!w||!h||isNaN(w)||isNaN(h)||h<=0)return null; const m=h/100; return +(w/(m*m)).toFixed(1);}
+function bmiZone(b){
+  if(b==null||isNaN(b))return {label:'—',color:'var(--muted)'};
+  if(b<18.5)return {label:'کم‌وزن',color:'var(--sky)'};
+  if(b<25)return {label:'نرمال',color:'var(--green)'};
+  if(b<30)return {label:'اضافه‌وزن',color:'var(--amber)'};
+  return {label:'چاق',color:'var(--red)'};
+}
+/* Frame size from wrist circumference (standard anthropometric tables) */
+function frameSize(gender,height,wrist){
+  if(!gender||!height||!wrist)return null;
+  const r=height/wrist;
+  let size='medium';
+  if(gender==='مرد'){ if(r>=10.4)size='small'; else if(r<9.6)size='large'; }
+  else { if(r>=11.0)size='small'; else if(r<10.1)size='large'; }
+  return {size, r:+r.toFixed(2), label:size==='small'?'ریز':size==='large'?'درشت':'متوسط'};
+}
+/* HAMWI ideal body weight (1964) + frame adjustment ±10% */
+function hamwiIBW(gender,height,frame){
+  if(!gender||!height||!frame)return null;
+  const inches=height/2.54;
+  const base= gender==='مرد'? 48+2.7*(inches-60) : 45.5+2.3*(inches-60);
+  const factor= frame.size==='large'?1.1 : frame.size==='small'?0.9 : 1;
+  return {lo:+(base*factor*0.9).toFixed(1), hi:+(base*factor*1.1).toFixed(1), base:+base.toFixed(1)};
+}
+/* Body fat categories (ACE / Gallagher standard tables) */
+function bodyFatZone(gender,bf){
+  const z=(a,b,c,d)=>({label:a,color:b,key:c,range:d});
+  if(gender==='مرد'){
+    if(bf<6)return z('چربی حداقلی (خطرناک)','var(--sky)','essential','کمتر از ۶٪');
+    if(bf<=13)return z('ورزشکار','var(--green)','athlete','۶ تا ۱۳٪');
+    if(bf<=17)return z('تناسب اندام','var(--mint)','fitness','۱۴ تا ۱۷٪');
+    if(bf<=24)return z('قابل قبول','var(--amber)','acceptable','۱۸ تا ۲۴٪');
+    return z('چربی بالا','var(--red)','high','۲۵٪ به بالا');
+  }
+  if(gender==='زن'){
+    if(bf<14)return z('چربی حداقلی (خطرناک)','var(--sky)','essential','کمتر از ۱۴٪');
+    if(bf<=20)return z('ورزشکار','var(--green)','athlete','۱۴ تا ۲۰٪');
+    if(bf<=24)return z('تناسب اندام','var(--mint)','fitness','۲۱ تا ۲۴٪');
+    if(bf<=31)return z('قابل قبول','var(--amber)','acceptable','۲۵ تا ۳۱٪');
+    return z('چربی بالا','var(--red)','high','۳۲٪ به بالا');
+  }
+  return null;
+}
+function ffmiInfo(gender,w,h,bf){
+  if(!w||!h||!bf)return null;
+  const lean=w*(1-bf/100), hm=h/100;
+  const raw=lean/(hm*hm);
+  const norm=raw+6.1*(1.8-hm);
+  let label;
+  if(gender==='مرد'){ label= norm<18?'کم':norm<20?'متوسط':norm<22?'بالاتر از متوسط':'بسیار عضلانی'; }
+  else { label= norm<15?'کم':norm<17?'متوسط':norm<19?'بالاتر از متوسط':'بسیار عضلانی'; }
+  return {raw:+raw.toFixed(1), norm:+norm.toFixed(1), label};
+}
+/* ارزیابی هوشمند: BMI + استخوان‌بندی + چربی + WHtR + FFMI */
+function smartAssessment(a){
+  const w=a.weight,h=a.height,g=a.gender,m=a.measurements||{};
+  const b=calcBMI(w,h), bz=bmiZone(b);
+  let frame=null, ibw=null, bf=null, whtr=null, ffmi=null;
+  if(g&&h&&m.wrist){
+    frame=frameSize(g,h,m.wrist);
+    ibw=hamwiIBW(g,h,frame);
+  }
+  if(g&&w&&m.bodyFat){
+    const z=bodyFatZone(g,m.bodyFat);
+    if(z)bf={value:m.bodyFat,zone:z};
+  }
+  if(h&&m.waist){
+    const v=+(m.waist/h).toFixed(2);
+    whtr={v, ok:v<=0.5};
+  }
+  if(g&&w&&h&&m.bodyFat)ffmi=ffmiInfo(g,w,h,m.bodyFat);
+  let verdict;
+  if(bf)verdict={label:bf.zone.label,color:bf.zone.color,source:'bodyFat',range:bf.zone.range};
+  else if(ibw&&w){
+    if(w<ibw.lo){const p=Math.round((ibw.lo-w)/ibw.lo*100);verdict={label:`زیر وزن ایده‌آل استخوان‌بندی (${faDigits(p)}٪)`,color:'var(--sky)',source:'ibw'};}
+    else if(w>ibw.hi){const p=Math.round((w-ibw.hi)/ibw.hi*100);verdict={label:`بالاتر از وزن ایده‌آل استخوان‌بندی (${faDigits(p)}٪)`,color:'var(--amber)',source:'ibw'};}
+    else verdict={label:'متناسب با استخوان‌بندی',color:'var(--green)',source:'ibw'};
+  } else verdict={label:bz.label,color:bz.color,source:'bmi'};
+  const bmiMisleading = !!(bf && b>=25 && (bf.zone.key==='athlete'||bf.zone.key==='fitness'));
+  return {b,bz,frame,ibw,bf,whtr,ffmi,verdict,bmiMisleading};
+}
+function smHealthy(a){
+  const s=smartAssessment(a);
+  if(s.bf)return s.bf.zone.key==='athlete'||s.bf.zone.key==='fitness';
+  if(s.ibw&&a.weight)return a.weight>=s.ibw.lo&&a.weight<=s.ibw.hi;
+  return s.b!=null&&s.b>=18.5&&s.b<25;
+}
+function bmiGaugeSVG(b){
+  const validB = (b == null || isNaN(b)) ? 22 : b;
+  const clamped=Math.max(15,Math.min(35,validB));
+  const pct=(clamped-15)/(35-15);
+  const angle=180*pct; const rad=(angle*Math.PI)/180;
+  const cx=90,cy=90,r=70;
+  const x=cx-r*Math.cos(rad), y=cy-r*Math.sin(rad);
+  return `<svg width="180" height="100" viewBox="0 0 180 100">
+    <path d="M20,90 A70,70 0 0,1 55,26" stroke="#38BDF8" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M55,26 A70,70 0 0,1 108,20" stroke="#22C55E" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M108,20 A70,70 0 0,1 145,45" stroke="#F59E0B" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M145,45 A70,70 0 0,1 160,90" stroke="#EF4444" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <circle cx="${x}" cy="${y}" r="6" fill="var(--text)"/>
+    <line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--text)" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cy}" r="5" fill="var(--text)"/>
+  </svg>`;
+}
+function smartMetricsHTML(sm){
+  let rows='';
+  if(sm.frame)rows+=`<div class="metric-row"><span class="mr-lab">استخوان‌بندی (از روی مچ دست)</span><span class="mr-val">${sm.frame.label}</span></div>`;
+  if(sm.ibw)rows+=`<div class="metric-row"><span class="mr-lab">بازه وزن ایده‌آل شما (هاموی)</span><span class="mr-val mono">${faDigits(sm.ibw.lo)} – ${faDigits(sm.ibw.hi)} کیلوگرم</span></div>`;
+  if(sm.bf)rows+=`<div class="metric-row"><span class="mr-lab">درصد چربی بدن</span><span class="mr-val">${faDigits(sm.bf.value)}٪ (${sm.bf.zone.label})</span></div>`;
+  if(sm.whtr)rows+=`<div class="metric-row"><span class="mr-lab">نسبت دور کمر به قد</span><span class="mr-val">${faDigits(sm.whtr.v)} ${sm.whtr.ok?'✅':'⚠️'}</span></div>`;
+  if(sm.ffmi)rows+=`<div class="metric-row"><span class="mr-lab">شاخص عضلانی (FFMI نرمال‌شده)</span><span class="mr-val mono">${faDigits(sm.ffmi.norm)} (${sm.ffmi.label})</span></div>`;
+  return rows;
+}
+
+/* ================= SESSION / AUTH (ورود یکپارچه) ================= */
+let SESSION=null;
+try{SESSION=JSON.parse(sessionStorage.getItem('gym_session')||'null');}catch(e){SESSION=null;}
+function setSession(s){
+  SESSION=s;
+  try{sessionStorage.setItem('gym_session',JSON.stringify(s));}catch(e){}
+  applyRoleUI();
+}
+const authState={mode:'login',tab:'coach',target:null,pin:''};
+
+function staffById(id){return staffList.find(s=>s.id===id);}
+function can(perm){
+  if(isDemo())return true;
+  if(!SESSION)return false;
+  if(SESSION.role==='coach')return true;
+  if(SESSION.role==='athlete')return perm==='self';
+  if(SESSION.role==='staff'){const s=staffById(SESSION.staffId);return !!(s&&s.active!==false&&s.perms&&s.perms[perm]);}
+  return false;
+}
+function applyRoleUI(){
+  const isAth=SESSION&&SESSION.role==='athlete';
+  document.body.classList.toggle('athlete-mode',isAth);
+  $('#logoutBtn').style.display=SESSION?'flex':'none';
+  const hs=$('#headerSettings');
+  if(hs)hs.style.display=(SESSION&&(SESSION.role==='coach'||can('settings')||can('reports')))?'flex':'none';
+  const fab=$('#fabBtn');
+  if(fab)fab.style.display=(SESSION&&(can('athletes')||can('banks'))&&!isAth)?'flex':'none';
+  const banner=$('#demoBanner'); if(banner)banner.style.display=isDemo()?'flex':'none';
+  const sb=$('#syncBadge'); if(sb)sb.style.display=isDemo()?'none':'flex';
+  if(SESSION){
+    if(isAth){$('#hdrCoachName').textContent=(athletes.find(a=>a.id===SESSION.athleteId)?.name)||'ورزشکار';}
+    else if(SESSION.role==='staff'){$('#hdrCoachName').textContent=(staffById(SESSION.staffId)?.name||'کادر')+' — کادر';}
+    else {$('#hdrCoachName').textContent=gymSettings.coachName||'مربی';}
+  }
+  applyPermUI();
+}
+function applyPermUI(){
+  const set=(sel,ok)=>{const el=$(sel);if(el)el.style.display=ok?'':'none';};
+  $$('.quick-actions .quick-item').forEach(el=>{const p=el.dataset.perm;if(p)el.style.display=can(p)?'':'none';});
+  set('#view-exercises .add-row-btn',can('banks'));
+  set('#view-foods .add-row-btn',can('banks'));
+  set('#view-templates .add-row-btn',can('templates'));
+  set('#view-notes .add-row-btn',can('notes'));
+}
+function openSyncTarget(){ if(can('settings')||SESSION.role==='coach')go('settings'); else toast('دسترسی به تنظیمات نداری'); }
+
+function showAuth(mode,target){
+  authState.mode=mode; authState.target=target||null; authState.pin='';
+  $('#authOverlay').classList.add('show');
+  $('#authLogo').innerHTML=gymSettings.logo?`<img src="${gymSettings.logo}"/>`:initials(gymSettings.gymName);
+  $('#authTitle').textContent=isDemo()?'باشگاه من — حالت نمایشی':gymSettings.gymName;
+  renderAuth();
+}
+function hideAuth(){$('#authOverlay').classList.remove('show');}
+function authTab(t){
+  authState.tab=t;
+  $$('#authTabs .auth-tab').forEach(b=>b.classList.toggle('active',b.id==='tab'+t.charAt(0).toUpperCase()+t.slice(1)));
+  renderAuth();
+}
+function renderAuth(){
+  const sub=$('#authSub'), body=$('#authBody');
+  const tabs=$('#authTabs'); if(tabs)tabs.style.display=(authState.mode==='login')?'flex':'none';
+  if(authState.mode==='login'){
+    if(authState.tab==='coach'){
+      if(!coachAccount){
+        sub.textContent='اولین بار است — حساب مربی بساز (نام کاربری و رمز)';
+        body.innerHTML=`
+          <div class="field"><label>نام و نام‌خانوادگی</label><input id="sName" placeholder="مثلاً علی رضایی"/></div>
+          <div class="field"><label>نام کاربری (انگلیسی)</label><input id="sUser" class="mono" dir="ltr" placeholder="coach_ali" autocomplete="username"/></div>
+          <div class="field-row"><div class="field"><label>رمز عبور (حداقل ۶ کاراکتر)</label><input id="sPass" type="password" autocomplete="new-password"/></div><div class="field"><label>تکرار رمز</label><input id="sPass2" type="password" autocomplete="new-password"/></div></div>
+          <button class="btn btn-primary" onclick="authSetupCoach()">ساخت حساب و ورود</button>
+          <button class="auth-link ghost" onclick="demoEnter()">🎬 اول تجربه حالت نمایشی</button>`;
+      } else {
+        sub.textContent='ورود مربی / کادر با نام کاربری و رمز';
+        body.innerHTML=`
+          <div class="field"><label>نام کاربری</label><input id="cUser" class="mono" dir="ltr" autocomplete="username"/></div>
+          <div class="field"><label>رمز عبور</label><input id="cPass" type="password" autocomplete="current-password"/></div>
+          <button class="btn btn-primary" onclick="authLoginCoach()">ورود</button>
+          <button class="auth-link" onclick="showAuth('remote')">🌐 ورود از دستگاه جدید (با کد باشگاه)</button>
+          <button class="auth-link" onclick="demoEnter()">🎬 تجربه حالت نمایشی</button>`;
+      }
+    } else {
+      sub.textContent='ورود ورزشکار با شماره تماس یا کد ملی + PIN';
+      body.innerHTML=`
+        <div class="field"><label>شماره تماس یا کد ملی</label><input id="aQuery" placeholder="۰۹۱۲… یا کد ملی"/></div>
+        <div class="field"><label>PIN شخصی</label><input id="aPin" type="password" inputmode="numeric" maxlength="6"/></div>
+        <button class="btn btn-primary" onclick="authLoginAthlete()">ورود به پروفایل من</button>
+        <div class="auth-divider">اتصال به باشگاه (دستگاه جدید)</div>
+        <button class="auth-link" onclick="showAuth('join')">🌐 اتصال آنلاین با کد باشگاه</button>
+        <button class="auth-link" onclick="showAuth('joinfile')">📁 اتصال با فایل (آفلاین)</button>`;
+    }
+  } else if(authState.mode==='unlock'){
+    const t=authState.target||SESSION;
+    const usePin=(t&&t.role==='athlete')||(t&&t.role==='coach'&&securitySettings.pinHash);
+    if(usePin){
+      sub.textContent='برنامه قفل است — PIN را وارد کن';
+      body.innerHTML=`<div class="pin-dots" id="pinDots">${[0,1,2,3,4,5].map(i=>`<span class="pin-dot ${authState.pin.length>i?'filled':''}"></span>`).join('')}</div>
+        <div class="keypad">
+          <button class="kp-key" onclick="authKey('1')">۱</button><button class="kp-key" onclick="authKey('2')">۲</button><button class="kp-key" onclick="authKey('3')">۳</button>
+          <button class="kp-key" onclick="authKey('4')">۴</button><button class="kp-key" onclick="authKey('5')">۵</button><button class="kp-key" onclick="authKey('6')">۶</button>
+          <button class="kp-key" onclick="authKey('7')">۷</button><button class="kp-key" onclick="authKey('8')">۸</button><button class="kp-key" onclick="authKey('9')">۹</button>
+          <button class="kp-key" onclick="authKey('del')">⌫</button><button class="kp-key" onclick="authKey('0')">۰</button><button class="kp-key kp-ok" onclick="unlockSubmit()">✓</button>
+        </div>
+        ${t&&t.role==='coach'&&securitySettings.biometric?'<button class="auth-link" onclick="authBiometric()">👆 ورود با اثر انگشت / Face ID</button>':''}
+        <button class="auth-link ghost" onclick="logout()">خروج و تغییر حساب</button>`;
+      if(t&&t.role==='coach'&&securitySettings.biometric){
+        setTimeout(()=>{ if($('#authOverlay').classList.contains('show')&&authState.mode==='unlock')authBiometric(); },450);
+      }
+    } else {
+      const u=t&&t.role==='staff'?(staffById(t.staffId)?.username||''):(coachAccount?.username||'');
+      sub.textContent='برنامه قفل است — رمز عبور را وارد کن';
+      body.innerHTML=`
+        <div class="field"><label>نام کاربری</label><input id="uUser" class="mono" dir="ltr" value="${esc(u)}" disabled/></div>
+        <div class="field"><label>رمز عبور</label><input id="uPass" type="password"/></div>
+        <button class="btn btn-primary" onclick="unlockSubmit()">ورود</button>
+        <button class="auth-link ghost" onclick="logout()">خروج و تغییر حساب</button>`;
+    }
+  } else if(authState.mode==='remote'){
+    sub.textContent='ورود از دستگاه جدید — کد باشگاه + نام کاربری';
+    body.innerHTML=`
+      <div class="field"><label>آدرس سرور باشگاه</label><input id="rServer" placeholder="https://example.com:3000" inputmode="url"/></div>
+      <div class="field"><label>کد باشگاه (۶ حرف)</label><input id="rClub" class="mono" dir="ltr" placeholder="ABC123"/></div>
+      <div class="field"><label>نام کاربری</label><input id="rUser" class="mono" dir="ltr"/></div>
+      <div class="field"><label>رمز عبور</label><input id="rPass" type="password"/></div>
+      <button class="btn btn-primary" onclick="remoteLogin()">ورود و دریافت داده‌ها</button>
+      <button class="auth-link ghost" onclick="showAuth('login')">برگشت</button>`;
+  } else if(authState.mode==='join'){
+    sub.textContent='اتصال آنلاین — کد باشگاه را از مربی بگیر';
+    body.innerHTML=`
+      <div class="field"><label>آدرس سرور باشگاه</label><input id="jServer" placeholder="https://example.com:3000" inputmode="url"/></div>
+      <div class="field"><label>کد اتصال</label><input id="jCode" class="mono" dir="ltr" placeholder="ABC123.xxxx" /></div>
+      <div class="field"><label>کد ملی (همانی که در پروفایلت ثبت شده)</label><input id="jNC" inputmode="numeric" maxlength="10"/></div>
+      <div class="field"><label>PIN شخصی</label><input id="jPin" type="password" inputmode="numeric" maxlength="6"/></div>
+      <button class="btn btn-primary" onclick="joinOnline()">اتصال و دریافت پروفایل</button>
+      <button class="auth-link ghost" onclick="showAuth('login')">برگشت</button>`;
+  } else if(authState.mode==='joinfile'){
+    sub.textContent='اتصال آفلاین — فایل اتصالی که مربی برایت فرستاده را باز کن';
+    body.innerHTML=`
+      <div class="field"><label>فایل اتصال (JSON)</label><input type="file" id="jFile" accept="application/json,.json"/></div>
+      <div class="field"><label>PIN شخصی</label><input id="jPinF" type="password" inputmode="numeric" maxlength="6"/></div>
+      <button class="btn btn-primary" onclick="joinFromFile()">اتصال</button>
+      <button class="auth-link ghost" onclick="showAuth('login')">برگشت</button>`;
+  }
+}
+function authKey(k){
+  if(k==='del'){authState.pin=authState.pin.slice(0,-1);}
+  else if(authState.pin.length<6){authState.pin+=k;}
+  const dots=$('#pinDots'); if(dots){$$('.pin-dot',dots).forEach((d,i)=>d.classList.toggle('filled',i<authState.pin.length));}
+}
+async function unlockSubmit(){
+  const t=authState.target||SESSION;
+  if(!t){showAuth('login');return;}
+  if(t.role==='athlete'){
+    const a=athletes.find(x=>x.id===t.athleteId);
+    if(authState.pin.length<4){toast('PIN را وارد کن');shakeAuth();return;}
+    if(a&&a.pinHash&&(await sha256(authState.pin))===a.pinHash){authSuccess(t);}
+    else {toast('PIN اشتباه است');shakeAuth();authState.pin='';renderAuth();}
+    return;
+  }
+  if(t.role==='coach'&&securitySettings.pinHash){
+    if(authState.pin.length<4){toast('PIN را وارد کن');shakeAuth();return;}
+    if((await sha256(authState.pin))===securitySettings.pinHash){authSuccess(t);}
+    else {toast('PIN اشتباه است');shakeAuth();authState.pin='';renderAuth();}
+    return;
+  }
+  const passEl=$('#uPass'); const pass=passEl?passEl.value:'';
+  if(!pass){toast('رمز عبور را وارد کن');return;}
+  const u=t.role==='staff'?(staffById(t.staffId)?.username||''):(coachAccount?.username||'');
+  const h=await sha256(pass+'|'+u.toLowerCase());
+  if(t.role==='staff'){const s=staffById(t.staffId); if(s&&s.passHash===h&&s.active!==false){authSuccess(t);}else{toast('رمز اشتباه است');shakeAuth();}}
+  else if(t.role==='coach'){ if(coachAccount&&coachAccount.passHash===h){authSuccess(t);} else {toast('رمز اشتباه است');shakeAuth();} }
+}
+function shakeAuth(){const c=$('#authOverlay .auth-card');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}}
+async function authBiometric(){
+  const t=authState.target||SESSION;
+  if(!t||t.role!=='coach')return;
+  if(await verifyBiometric())authSuccess(t); else toast('احراز هویت بیومتریک ناموفق بود — با PIN وارد شو');
+}
+async function authSetupCoach(){
+  const name=$('#sName').value.trim(), u=$('#sUser').value.trim().toLowerCase(), p1=$('#sPass').value, p2=$('#sPass2').value;
+  if(!name||!u||!p1){toast('همه فیلدها را پر کن');return;}
+  if(!/^[a-zA-Z0-9_.-]{3,20}$/.test(u)){toast('نام کاربری باید ۳ تا ۲۰ حرف/عدد انگلیسی باشد');return;}
+  if(p1.length<6){toast('رمز عبور حداقل ۶ کاراکتر باشد');return;}
+  if(p1!==p2){toast('دو رمز یکسان نیستند');return;}
+  coachAccount={name,username:u,passHash:await sha256(p1+'|'+u)};
+  if(!gymSettings.coachName||gymSettings.coachName==='مربی')gymSettings.coachName=name;
+  persistAll();
+  authSuccess({role:'coach'});
+  toast('حساب مربی ساخته شد ✅');
+}
+async function authLoginCoach(){
+  const u=($('#cUser').value||'').trim().toLowerCase(), p=$('#cPass').value||'';
+  if(!u||!p){toast('نام کاربری و رمز را وارد کن');return;}
+  const h=await sha256(p+'|'+u);
+  if(coachAccount&&coachAccount.username===u&&coachAccount.passHash===h){authSuccess({role:'coach'});return;}
+  const st=staffList.find(s=>s.username===u&&s.passHash===h&&s.active!==false);
+  if(st){authSuccess({role:'staff',staffId:st.id});return;}
+  toast('نام کاربری یا رمز اشتباه است');shakeAuth();
+}
+async function authLoginAthlete(){
+  const q=($('#aQuery').value||'').trim(), pin=($('#aPin').value||'').trim();
+  if(!q||!pin){toast('مشخصات و PIN را وارد کن');return;}
+  const a=athletes.find(x=>x.name===q||x.phone===q||x.nationalCode===q);
+  if(!a){toast('ورزشکاری با این مشخصات پیدا نشد');return;}
+  if(!a.pinHash){toast('برای این ورزشکار PIN تعیین نشده — از مربی بخواه');return;}
+  if((await sha256(pin))===a.pinHash){authSuccess({role:'athlete',athleteId:a.id});}
+  else {toast('PIN اشتباه است');shakeAuth();}
+}
+function authSuccess(t){
+  setSession(t);
+  hideAuth();
+  if(t.role==='athlete'){ go('my'); }
+  else { if(currentView==='my')go('home'); }
+  startAutoLock();
+  updateSyncUI();
+}
+function logout(){
+  setSession(null);
+  go('home');
+  showAuth('login');
+}
+async function remoteLogin(){
+  const server=($('#rServer').value||'').trim().replace(/\/$/,'');
+  const clubId=($('#rClub').value||'').trim();
+  const username=($('#rUser').value||'').trim().toLowerCase();
+  const pass=($('#rPass').value||'');
+  if(!server||!clubId||!username||!pass){toast('همه فیلدها را پر کن');return;}
+  const passHash=await sha256(pass+'|'+username);
+  try{
+    const r=await fetch(server+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clubId,username,passHash,fp:deviceFingerprint()})});
+    const d=await r.json();
+    if(d.error){toast(d.error);return;}
+    const cfg=syncConfig();
+    cfg.serverUrl=server;cfg.clubId=clubId;cfg.secret=d.secret;cfg.auto=true;cfg.lastSyncAt=0;
+    dbSet('sync',cfg);
+    if(d.license)dbSet('license',Object.assign({},d.license,{verifiedAt:Date.now()}));
+    syncMeta={};syncDirty={};
+    const recs=buildRecs();
+    for(const id of Object.keys(recs)){lastJson[id]=JSON.stringify(recs[id]);}
+    await syncNow(false);
+    setSession(d.role==='staff'?{role:'staff',staffId:d.staffId}:{role:'coach'});
+    hideAuth();
+    go('home');
+    toast('خوش آمدی '+d.name+' 👋');
+  }catch(e){toast('سرور در دسترس نیست');}
+}
+function demoEnter(){ localStorage.setItem('gym_mode','demo'); localStorage.removeItem('gym_demo_seeded'); location.reload(); }
+function exitDemo(){ localStorage.setItem('gym_mode','live'); location.reload(); }
+
+/* ---- Lock / idle ---- */
+let _lockTimer=null, _lastActivity=Date.now();
+function startAutoLock(){
+  clearTimeout(_lockTimer);
+  _lastActivity=Date.now();
+  const coach=SESSION&&(SESSION.role==='coach'||SESSION.role==='staff');
+  if(coach&&securitySettings.enabled&&securitySettings.timeout>0&&!$('#authOverlay').classList.contains('show')){
+    _lockTimer=setTimeout(lockNow,securitySettings.timeout*60000);
+  }
+}
+function resetIdle(){
+  const coach=SESSION&&(SESSION.role==='coach'||SESSION.role==='staff');
+  if(coach&&securitySettings.enabled&&securitySettings.timeout>0&&!$('#authOverlay').classList.contains('show')){
+    _lastActivity=Date.now();
+    startAutoLock();
+  }
+}
+['pointerdown','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
+document.addEventListener('mousemove',()=>{ if(Date.now()-_lastActivity>15000)resetIdle(); },{passive:true});
+function lockNow(){
+  if($('#authOverlay').classList.contains('show'))return;
+  if(!SESSION){
+    if(isDemo()){setSession({role:'coach'});return;}
+    showAuth('login'); return;
+  }
+  showAuth('unlock',SESSION);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    if(SESSION){
+      const coach=SESSION.role==='coach'||SESSION.role==='staff';
+      if(coach){ if(securitySettings.enabled&&securitySettings.timeout===0)lockNow(); }
+      else lockNow();
+    }
+  } else {
+    if(SESSION&&(SESSION.role==='coach'||SESSION.role==='staff')&&securitySettings.enabled&&securitySettings.timeout>0){
+      if(Date.now()-_lastActivity>securitySettings.timeout*60000)lockNow(); else startAutoLock();
+    }
+    updateSyncUI();
+    if(syncConfig().auto&&!isDemo())syncNow(false);
+  }
+});
+
+/* ---- Biometric (WebAuthn) ---- */
+async function registerBiometric(){
+  if(!window.isSecureContext){toast('اثر انگشت فقط روی HTTPS فعال می‌شود (آدرس https://)');return;}
+  if(!window.PublicKeyCredential||!navigator.credentials){toast('بیومتریک در این مرورگر در دسترس نیست');return;}
+  try{
+    const challenge=crypto.getRandomValues(new Uint8Array(32));
+    const userId=crypto.getRandomValues(new Uint8Array(16));
+    const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:gymSettings.gymName||'باشگاه من'},user:{id:userId,name:'coach',displayName:'مربی'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+    if(cred){
+      securitySettings.biometric=true;
+      securitySettings.credentialId=btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+      securitySettings.enabled=true;
+      persistAll(); renderSettings(); toast('بیومتریک فعال شد 🔐');
+    } else toast('ثبت بیومتریک انجام نشد');
+  }catch(e){
+    if(e.name==='NotAllowedError')toast('ثبت لغو شد یا دستگاه اجازه نداد');
+    else if(e.name==='InvalidStateError')toast('قبلاً روی این دستگاه ثبت شده — از PIN استفاده کن');
+    else toast('این مرورگر/دستگاه بیومتریک را پشتیبانی نمی‌کند');
+  }
+}
+async function verifyBiometric(){
+  if(!securitySettings.biometric||!securitySettings.credentialId)return false;
+  try{
+    const raw=Uint8Array.from(atob(securitySettings.credentialId),c=>c.charCodeAt(0));
+    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{id:raw,type:'public-key'}],userVerification:'required'},mediation:'required'});
+    return true;
+  }catch(e){return false;}
+}
+
+/* ================= ROUTER ================= */
+let currentView='home', currentAthleteId=null;
+function go(view,athleteId){
+  if(SESSION&&SESSION.role==='athlete'&&view!=='my'){view='my';}
+  if(SESSION&&SESSION.role==='coach'&&view==='my'){view='home';}
+  currentView=view; currentAthleteId=athleteId||null;
+  $$('.view').forEach(v=>v.classList.remove('active'));
+  const el=$('#view-'+view); if(el)el.classList.add('active');
+  $$('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+  window.scrollTo(0,0);
+  if(view==='home')renderHome();
+  if(view==='athletes')renderAthletesList();
+  if(view==='athlete-detail')renderAthleteDetail(athleteId);
+  if(view==='my')renderMyView();
+  if(view==='exercises')renderExerciseBank();
+  if(view==='foods')renderFoodBank();
+  if(view==='templates')renderTemplates();
+  if(view==='notes')renderNotes();
+  if(view==='settings')renderSettings();
+  applyPermUI();
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  $('#todayJalali').textContent=todayJalaliStr();
+  const totalAthletes=athletes.length;
+  const normal=athletes.filter(smHealthy).length;
+  const totalExercises=exercises.length, totalFoods=foods.length;
+  $('#homeSummary').innerHTML=`
+    <div class="summary-card"><div class="num mono">${faDigits(totalAthletes)}</div><div class="lab">ورزشکاران</div></div>
+    <div class="summary-card"><div class="num mono">${faDigits(normal)}</div><div class="lab">ارزیابی نرمال</div></div>
+    <div class="summary-card"><div class="num mono">${faDigits(totalExercises)}</div><div class="lab">بانک حرکات</div></div>
+    <div class="summary-card"><div class="num mono">${faDigits(totalFoods)}</div><div class="lab">بانک غذایی</div></div>`;
+  const banner=$('#homePlanBanner');
+  if(banner){
+    if(!isDemo()&&!isPro()&&SESSION&&SESSION.role!=='athlete'){
+      banner.innerHTML=`<div style="flex:1"><b>نسخه رایگان</b><div class="pb-sub">${faDigits(Math.min(athletes.length,LIMITS.athletes))} از ${faDigits(LIMITS.athletes)} ورزشکار مجاز استفاده شده — برای امکانات کامل ارتقا بده</div></div><button onclick="openUpgrade('ارتقا به نسخه حرفه‌ای')">⚡ ارتقا</button>`;
+      banner.classList.add('show');
+    } else banner.classList.remove('show');
+  }
+  const recent=[...athletes].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,4);
+  $('#homeRecentAthletes').innerHTML= recent.length? `<div class="list-card">${recent.map(athleteRowHTML).join('')}</div>` :
+    `<div class="empty"><span class="material-icons-round">group_add</span><p>هنوز ورزشکاری اضافه نکردی.<br>با دکمه + یک ورزشکار جدید اضافه کن.</p></div>`;
+}
+
+function athleteRowHTML(a){
+  const sm=smartAssessment(a);
+  const photo=a.photo? `<img src="${a.photo}"/>` : esc(initials(a.name));
+  const chipVal= sm.bf? `چربی ${faDigits(sm.bf.value)}٪` : (sm.b!=null?`BMI ${faDigits(sm.b)}`:'—');
+  return `<div class="athlete-row" onclick="go('athlete-detail','${a.id}')">
+    <div class="ava">${photo}</div>
+    <div class="row-info"><div class="name">${esc(a.name)}</div><div class="sub">${a.phone?faDigits(a.phone):'بدون شماره'}${a.pinHash?' · 🔑':''}</div></div>
+    <div class="bmi-chip" style="background:color-mix(in srgb, ${sm.verdict.color} 16%, transparent);color:${sm.verdict.color}">${chipVal}<br/>${sm.verdict.label}</div>
+  </div>`;
+}
+
+/* ================= ATHLETES ================= */
+function renderAthletesList(){
+  const q=($('#athleteSearch')?.value||'').trim();
+  const list=athletes.filter(a=>!q || a.name.includes(q) || (a.phone||'').includes(q));
+  $('#athletesListWrap').innerHTML = list.length? `<div class="list-card" style="margin:0 16px">${list.map(athleteRowHTML).join('')}</div>` :
+    `<div class="empty"><span class="material-icons-round">group_add</span><p>ورزشکاری پیدا نشد.</p></div>`;
+}
+function openAthleteForm(id){
+  if(!can('athletes')){toast('دسترسی به مدیریت ورزشکاران نداری');return;}
+  const a=id? athletes.find(x=>x.id===id) : {id:null,name:'',nationalCode:'',phone:'',height:'',weight:'',age:'',gender:'',goal:'',notes:'',photo:'',measurements:{}};
+  const m=a.measurements||{}; const editing=!!id;
+  window._editingAthleteId=id||null;
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">${editing?'ویرایش ورزشکار':'ورزشکار جدید'}</div>
+    <div class="photo-picker" id="athPhotoPicker" onclick="document.getElementById('athPhotoInput').click()">${a.photo?`<img src="${a.photo}"/>`:'<span class="material-icons-round">add_a_photo</span>'}</div>
+    <input type="file" id="athPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleAthletePhoto(event)"/>
+    <div class="field"><label>نام و نام‌خانوادگی *</label><input id="fName" value="${esc(a.name||'')}" placeholder="مثلاً علی محمدی"/></div>
+    <div class="field"><label>شماره تماس</label><input id="fPhone" value="${esc(a.phone||'')}" inputmode="tel" placeholder="۰۹۱۲…"/></div>
+    <div class="field-row"><div class="field"><label>قد (سانتی‌متر)</label><input id="fHeight" type="number" inputmode="decimal" value="${a.height||''}" oninput="updateBmiPreview()"/></div><div class="field"><label>وزن (کیلوگرم)</label><input id="fWeight" type="number" inputmode="decimal" value="${a.weight||''}" oninput="updateBmiPreview()"/></div></div>
+    <div class="field"><label>جنسیت</label><select id="fGender"><option value="">انتخاب</option><option value="مرد" ${a.gender==='مرد'?'selected':''}>مرد</option><option value="زن" ${a.gender==='زن'?'selected':''}>زن</option></select></div>
+    <div class="field"><label>BMI — خودکار</label><input id="fBmiPreview" class="mono" disabled value="${calcBMI(a.weight,a.height)||'—'}"/></div>
+    <details class="form-details">
+      <summary>📋 اطلاعات تکمیلی (اختیاری) — کد ملی، سن، هدف، PIN و اندازه‌گیری‌های بدن</summary>
+      <div class="field-row"><div class="field"><label>کد ملی</label><input id="fNC" value="${esc(a.nationalCode||'')}" inputmode="numeric" maxlength="10"/></div><div class="field"><label>سن</label><input id="fAge" type="number" value="${a.age||''}"/></div></div>
+      <div class="field"><label>هدف ورزشکار</label><select id="fGoal"><option value="">انتخاب هدف</option>${['کاهش وزن','چربی‌سوزی','عضله‌سازی','افزایش قدرت','افزایش حجم','تناسب اندام','آمادگی عمومی','سایر'].map(x=>`<option ${a.goal===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="field"><label>PIN ورود ورزشکار (اختیاری)</label><input id="fPin" inputmode="numeric" maxlength="6" placeholder="۴ تا ۶ رقم — با این PIN از پروفایل خودش وارد می‌شود"/></div>
+      <div class="group-title" style="margin:4px 0 8px">📏 اندازه‌گیری‌های بدنی (سانتی‌متر)</div>
+      <div class="field-row"><div class="field"><label>دور گردن</label><input id="mNeck" type="number" value="${m.neck||''}"/></div><div class="field"><label>دور سینه</label><input id="mChest" type="number" value="${m.chest||''}"/></div></div>
+      <div class="field-row"><div class="field"><label>دور کمر</label><input id="mWaist" type="number" value="${m.waist||''}" oninput="updateBmiPreview()"/></div><div class="field"><label>دور شکم</label><input id="mAbdomen" type="number" value="${m.abdomen||''}"/></div></div>
+      <div class="field-row"><div class="field"><label>دور باسن</label><input id="mHip" type="number" value="${m.hip||''}"/></div><div class="field"><label>دور بازو</label><input id="mArm" type="number" value="${m.arm||''}"/></div></div>
+      <div class="field-row"><div class="field"><label>دور ران</label><input id="mThigh" type="number" value="${m.thigh||''}"/></div><div class="field"><label>دور ساق</label><input id="mCalf" type="number" value="${m.calf||''}"/></div></div>
+      <div class="field-row"><div class="field"><label>دور مچ دست</label><input id="mWrist" type="number" value="${m.wrist||''}" oninput="updateBmiPreview()"/></div><div class="field"><label>درصد چربی بدن</label><input id="mFat" type="number" step="0.1" value="${m.bodyFat||''}" oninput="updateBmiPreview()"/></div></div>
+      <div class="field"><label>توضیحات / ملاحظات مربی</label><textarea id="fNotes" rows="3">${esc(a.notes||'')}</textarea></div>
+    </details>
+    <div class="group-title" style="margin:2px 0 8px">⚡ دسترسی سریع برنامه</div>
+    <div class="field-row" style="margin-bottom:14px">
+      <button class="btn btn-secondary" onclick="quickAddFromForm('workout')">🏋️ + حرکت</button>
+      <button class="btn btn-secondary" onclick="quickAddFromForm('nutrition')">🍽 + غذا</button>
+    </div>
+    <div class="btn-row">${editing?'<button class="btn btn-danger" onclick="deleteAthlete(\''+id+'\')">حذف</button>':''}<button class="btn btn-primary" onclick="saveAthlete(\''+(id||'')+'\')">${editing?'ذخیره تغییرات':'افزودن ورزشکار'}</button></div>`;
+  window._tempPhoto=a.photo||''; openModal();
+}
+function updateBmiPreview(){
+  const h=+$('#fHeight').value,w=+$('#fWeight').value;
+  const wrist=+$('#mWrist').value, bf=+$('#mFat').value, g=$('#fGender').value, waist=+$('#mWaist').value;
+  const b=calcBMI(w,h);
+  let extra='';
+  if(b!=null){
+    const tmp={weight:w,height:h,gender:g,measurements:{wrist:wrist||null,bodyFat:bf||null,waist:waist||null}};
+    const sm=smartAssessment(tmp);
+    if(sm.frame)extra=` · استخوان‌بندی ${sm.frame.label}`;
+    if(sm.ibw)extra+=` · وزن ایده‌آل ${faDigits(sm.ibw.lo)}–${faDigits(sm.ibw.hi)}`;
+    if(sm.bf)extra+=` · چربی: ${sm.bf.zone.label}`;
+  }
+  $('#fBmiPreview').value=(b!=null?b:'—')+extra;
+}
+async function handleAthletePhoto(e){
+  const f=e.target.files[0]; if(!f)return;
+  const res=await compressImage(f);
+  window._tempPhoto=res; $('#athPhotoPicker').innerHTML=`<img src="${res}"/>`;
+}
+async function saveAthleteCore(id,opts={}){
+  const name=$('#fName').value.trim();
+  if(!name){toast('نام را وارد کن');return null;}
+  if(!id&&!isPro()&&!isDemo()&&athletes.length>=LIMITS.athletes){
+    openUpgrade(`ظرفیت رایگان پر شده (${faDigits(LIMITS.athletes)} ورزشکار) — برای افزودن بیشتر نسخه حرفه‌ای لازم است`);
+    return null;
+  }
+  const measurements={neck:+$('#mNeck').value||null,chest:+$('#mChest').value||null,waist:+$('#mWaist').value||null,abdomen:+$('#mAbdomen').value||null,hip:+$('#mHip').value||null,arm:+$('#mArm').value||null,thigh:+$('#mThigh').value||null,calf:+$('#mCalf').value||null,wrist:+$('#mWrist').value||null,bodyFat:+$('#mFat').value||null};
+  let pinHash=undefined;
+  const pinVal=$('#fPin').value.trim();
+  if(pinVal){
+    if(!/^\d{4,6}$/.test(pinVal)){toast('PIN ورزشکار باید ۴ تا ۶ رقم باشد');return null;}
+    pinHash=await sha256(pinVal);
+  }
+  const data={name,nationalCode:$('#fNC').value.trim(),phone:$('#fPhone').value.trim(),age:+$('#fAge').value||null,gender:$('#fGender').value,goal:$('#fGoal').value,notes:$('#fNotes').value.trim(),height:+$('#fHeight').value||null,weight:+$('#fWeight').value||null,photo:window._tempPhoto||'',measurements,updatedAt:Date.now()};
+  if(id){
+    const idx=athletes.findIndex(a=>a.id===id);
+    if(idx<0)return null;
+    const old=athletes[idx];
+    if(pinVal)data.pinHash=pinHash; else data.pinHash=old.pinHash||'';
+    athletes[idx]={...old,...data};
+    if(data.weight){
+      weightHistory[id]=weightHistory[id]||[];
+      const todayKey=todayJalaliKey();
+      const existing=weightHistory[id].find(w=>w.date===todayKey);
+      if(existing)existing.weight=data.weight; else weightHistory[id].push({date:todayKey,weight:data.weight});
+    }
+    bodyMeasurements[id]=bodyMeasurements[id]||[];
+    const lastM=bodyMeasurements[id][bodyMeasurements[id].length-1];
+    const changed=!lastM||Object.keys(measurements).some(k=>(lastM[k]||null)!==(measurements[k]||null));
+    if(changed)bodyMeasurements[id].push({date:todayJalaliKey(),...measurements});
+  } else {
+    data.id=uid(); data.createdAt=Date.now(); if(pinVal)data.pinHash=pinHash; else data.pinHash='';
+    athletes.push(data);
+    const hasM=Object.values(measurements).some(v=>v!=null);
+    if(hasM)bodyMeasurements[data.id]=[{date:todayJalaliKey(),...measurements}]; else bodyMeasurements[data.id]=[];
+    if(data.weight){weightHistory[data.id]=[{date:todayJalaliKey(),weight:data.weight}];}
+    habits[data.id]={}; sessionNotes[data.id]=[]; progressPhotos[data.id]=[];
+    athletePlans[data.id]={workout:[],nutrition:[]};
+  }
+  persistAll();
+  if(!opts.silent)toast('ذخیره شد ✅');
+  return id||data.id;
+}
+function saveAthlete(id){
+  saveAthleteCore(id).then(savedId=>{
+    if(!savedId)return;
+    closeModal();
+    if(id){ if(currentView==='athlete-detail')renderAthleteDetail(id); else if(currentView==='athletes')renderAthletesList(); else renderHome(); }
+    else { go('athlete-detail',savedId); toast('حالا برنامه تمرینی و غذایی را از همین صفحه بساز 🏋️'); }
+  });
+}
+async function quickAddFromForm(type){
+  const name=$('#fName').value.trim();
+  if(!name){toast('اول نام ورزشکار را وارد کن');return;}
+  if(!can('plans')){toast('دسترسی به برنامه‌ها نداری');return;}
+  const id=window._editingAthleteId||null;
+  const savedId=await saveAthleteCore(id,{silent:true});
+  if(!savedId)return;
+  window._fromQuickAdd=true;
+  closeModal();
+  openPlanItemPicker(savedId,type);
+}
+function deleteAthlete(id){
+  if(!can('athletes')){toast('دسترسی نداری');return;}
+  if(!confirm('این ورزشکار حذف شود؟'))return;
+  athletes=athletes.filter(a=>a.id!==id);
+  delete athletePlans[id]; delete weightHistory[id]; delete bodyMeasurements[id]; delete progressPhotos[id]; delete habits[id]; delete sessionNotes[id];
+  persistAll(); closeModal(); toast('حذف شد'); go('athletes');
+}
+
+/* ---- Athlete Detail ---- */
+let activeTab='workout';
+function renderAthleteDetail(id){
+  const a=athletes.find(x=>x.id===id); if(!a){go('athletes');return;}
+  const sm=smartAssessment(a);
+  $('#athleteDetailContent').innerHTML=`
+    <div class="page-pad no-print" style="padding-top:14px">
+      <button class="icon-btn" onclick="go('athletes')"><span class="material-icons-round">arrow_forward</span></button>
+    </div>
+    <div class="profile-hero">
+      <div class="profile-photo" onclick="document.getElementById('detPhotoInput').click()">
+        ${a.photo?`<img src="${a.photo}"/>`:esc(initials(a.name))}
+        <div class="edit-badge no-print"><span class="material-icons-round">photo_camera</span></div>
+      </div>
+      <input type="file" id="detPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleDetailPhoto(event,'${id}')"/>
+      <h2>${esc(a.name)}</h2>
+      <div class="meta">${a.phone?faDigits(a.phone):''} ${a.nationalCode?' · کد ملی '+faDigits(a.nationalCode):''} ${a.pinHash?' · 🔑 ورود اختصاصی':''}</div>
+      <div class="profile-stats">
+        <div class="pstat"><b class="mono">${a.height?faDigits(a.height):'—'}</b><span>قد (سانتی‌متر)</span></div>
+        <div class="pstat"><b class="mono">${a.weight?faDigits(a.weight):'—'}</b><span>وزن (کیلوگرم)</span></div>
+        <div class="pstat"><b class="mono" style="color:${sm.verdict.color}">${sm.b?faDigits(sm.b):'—'}</b><span>BMI</span></div>
+      </div>
+    </div>
+    <div class="page-pad">
+      <div class="section-header"><h3>📏 اندازه‌گیری‌های بدن</h3>${can('athletes')?`<button class="btn btn-secondary btn-sm" onclick="openAthleteForm('${id}')"><span class="material-icons-round">edit</span> ویرایش اطلاعات</button>`:''}</div>
+      <div class="measure-grid">${[['neck','گردن'],['chest','سینه'],['waist','کمر'],['abdomen','شکم'],['hip','باسن'],['arm','بازو'],['thigh','ران'],['calf','ساق'],['wrist','مچ دست'],['bodyFat','چربی بدن %']].map(([k,l])=>`<div class="measure-card"><b>${a.measurements&&a.measurements[k]?faDigits(a.measurements[k]):'—'}</b><span>${l}</span></div>`).join('')}</div>
+      <button class="btn btn-secondary no-print" style="margin-top:10px" onclick="openMeasurementHistory('${id}')">📈 مشاهده تاریخچه اندازه‌گیری‌ها</button>
+    </div>
+    <div class="gauge-wrap no-print">
+      <h3>گزارش ترکیب بدن</h3>
+      ${bmiGaugeSVG(sm.b)}
+      <div class="bmi-val" style="color:${sm.bz.color}">${sm.b?faDigits(sm.b):'—'}</div>
+      <div class="bmi-label" style="color:${sm.bz.color}">${sm.bz.label}</div>
+      <div class="verdict-chip" style="background:color-mix(in srgb, ${sm.verdict.color} 16%, transparent);color:${sm.verdict.color}">🎯 ارزیابی کلی: ${sm.verdict.label}</div>
+      <div class="metric-rows">${smartMetricsHTML(sm)||'<div class="muted" style="padding:8px">برای ارزیابی دقیق‌تر، مچ دست، کمر و درصد چربی را ثبت کن.</div>'}</div>
+      ${sm.bmiMisleading?'<div class="warn-note">💪 BMI شما ممکن است به دلیل حجم عضلانی، وضعیت را بیش از حد نشان دهد؛ ارزیابی بالا بر اساس چربی بدن دقیق‌تر است.</div>':''}
+      <details class="info-note"><summary>این اعداد چطور محاسبه می‌شوند؟</summary>
+        • استخوان‌بندی از نسبت قد به دور مچ (جداول استاندارد آنتروپومتری).<br/>
+        • وزن ایده‌آل از فرمول هاموی (HAMWI) با اصلاح ±۱۰٪ برای استخوان‌بندی.<br/>
+        • دسته‌بندی چربی بدن طبق جدول استاندارد (ACE/Gallagher) برای مرد و زن.<br/>
+        • نسبت کمر به قد (WHtR): عدد ≤ ۰/۵ یعنی ریسک متابولیک پایین.<br/>
+        • FFMI شاخص توده بدون چربی است؛ عدد بالا یعنی عضله زیاد.</details>
+      <button class="btn btn-secondary" style="margin-top:14px" onclick="openWeightLogForm('${id}')">+ ثبت وزن جدید</button>
+      <div id="weightChartWrap"><canvas id="weightChart" height="160" style="margin-top:14px"></canvas></div>
+    </div>
+    <div class="tabbar no-print">
+      <button class="tab-btn ${activeTab==='workout'?'active':''}" onclick="switchTab('${id}','workout')">برنامه تمرینی</button>
+      <button class="tab-btn ${activeTab==='nutrition'?'active':''}" onclick="switchTab('${id}','nutrition')">برنامه غذایی</button>
+      <button class="tab-btn ${activeTab==='habits'?'active':''}" onclick="switchTab('${id}','habits')">عادت‌ها</button>
+      <button class="tab-btn ${activeTab==='photos'?'active':''}" onclick="switchTab('${id}','photos')">عکس پیشرفت</button>
+      <button class="tab-btn ${activeTab==='notes'?'active':''}" onclick="switchTab('${id}','notes')">یادداشت جلسه</button>
+    </div>
+    <div class="tab-content ${activeTab==='workout'?'active':''}" id="tab-workout">
+      ${can('plans')?`<button class="add-row-btn" onclick="openPlanItemPicker('${id}','workout')">+ افزودن حرکت از بانک</button>`:''}
+      <div id="workoutPlanArea"></div>
+    </div>
+    <div class="tab-content ${activeTab==='nutrition'?'active':''}" id="tab-nutrition">
+      ${can('plans')?`<button class="add-row-btn" onclick="openPlanItemPicker('${id}','nutrition')">+ افزودن غذا از بانک</button>`:''}
+      <div id="nutritionPlanArea"></div>
+    </div>
+    <div class="tab-content ${activeTab==='habits'?'active':''}" id="tab-habits"><div id="habitsArea"></div></div>
+    <div class="tab-content ${activeTab==='photos'?'active':''}" id="tab-photos"><div class="photo-grid" id="photosArea"></div></div>
+    <div class="tab-content ${activeTab==='notes'?'active':''}" id="tab-notes">
+      <button class="add-row-btn" onclick="openSessionNoteForm('${id}')">+ یادداشت جدید</button>
+      <div id="notesArea"></div>
+    </div>
+    <div class="page-pad">
+      ${can('reports')?`<div class="section-header" style="margin-right:0;margin-left:0"><h3>خروجی برنامه</h3></div>
+      <div class="export-grid no-print">
+        <div class="export-btn" onclick="openPrintPreview('${id}')"><span class="material-icons-round">print</span>چاپ</div>
+        <div class="export-btn" onclick="exportPDF('${id}')"><span class="material-icons-round">picture_as_pdf</span>PDF</div>
+        <div class="export-btn" onclick="exportWord('${id}')"><span class="material-icons-round">description</span>Word</div>
+        <div class="export-btn" onclick="sharePlan('${id}')"><span class="material-icons-round">share</span>اشتراک</div>
+        <div class="export-btn" onclick="copyInviteLink('${id}')"><span class="material-icons-round">link</span>لینک آنلاین${!isPro()&&!isDemo()?' <span class="vip-badge">VIP</span>':''}</div>
+        <div class="export-btn" onclick="downloadJoinFile('${id}')"><span class="material-icons-round">file_download</span>فایل اتصال</div>
+        <div class="export-btn" onclick="saveAthleteQuick('${id}')"><span class="material-icons-round">save</span>ذخیره</div>
+        ${can('athletes')?`<div class="export-btn" onclick="openAthleteForm('${id}')"><span class="material-icons-round">edit</span>ویرایش</div>`:''}
+        ${can('athletes')?`<div class="export-btn" onclick="deleteAthlete('${id}')"><span class="material-icons-round">delete</span>حذف</div>`:''}
+      </div>`:''}
+    </div>`;
+  renderWorkoutPlan(id,'workoutPlanArea',false);
+  renderNutritionPlan(id,'nutritionPlanArea',false);
+  renderHabits(id,'habitsArea');
+  renderPhotos(id,'photosArea');
+  renderSessionNotes(id,'notesArea');
+  renderWeightChart(id,a,'weightChartWrap');
+}
+function saveAthleteQuick(id){persistAll();toast('ذخیره شد ✅');}
+function switchTab(id,tab){activeTab=tab; renderAthleteDetail(id);}
+async function handleDetailPhoto(e,id){
+  const f=e.target.files[0]; if(!f)return;
+  const res=await compressImage(f);
+  const idx=athletes.findIndex(a=>a.id===id); athletes[idx].photo=res; athletes[idx].updatedAt=Date.now();
+  persistAll(); renderAthleteDetail(id);
+}
+function openMeasurementHistory(id){
+  const rows=bodyMeasurements[id]||[];const a=athletes.find(x=>x.id===id);
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">تاریخچه اندازه‌گیری — ${esc(a.name)}</div>${rows.length?`<div style="overflow:auto"><table class="report-table"><thead><tr><th>تاریخ</th><th>وزن</th><th>کمر</th><th>شکم</th><th>باسن</th><th>بازو</th><th>ران</th><th>چربی</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td>${jalaliKeyToLabel(r.date)}</td><td>${r.weight||'—'}</td><td>${r.waist||'—'}</td><td>${r.abdomen||'—'}</td><td>${r.hip||'—'}</td><td>${r.arm||'—'}</td><td>${r.thigh||'—'}</td><td>${r.bodyFat?faDigits(r.bodyFat)+'٪':'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">هنوز سابقه‌ای ثبت نشده.</div>'}<button class="btn btn-secondary" onclick="closeModal()">بستن</button>`;
+  openModal();
+}
+function chartThemeColors(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  return {grid:dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)',tick:dark?'#9B8FA8':'#78708A'};
+}
+function renderWeightChart(id,a,wrapId){
+  const wrap=$('#'+wrapId); if(!wrap)return;
+  const hist=(weightHistory[id]||[]).slice().sort((x,y)=>x.date.localeCompare(y.date));
+  if(hist.length<2||!window.Chart){
+    wrap.innerHTML=`<div class="muted" style="margin-top:12px;text-align:center">${hist.length<2?'حداقل دو ثبت وزن لازم است تا نمودار رسم شود.':'کتابخانه نمودار در دسترس نیست.'}</div>`;
+    return;
+  }
+  wrap.innerHTML=`<canvas id="wc_${id}" height="160" style="margin-top:14px"></canvas>`;
+  const canvas=$('#wc_'+id);
+  if(window._weightChartInst)window._weightChartInst.destroy();
+  const h=a.height||170; const m=h/100;
+  const normalMin=+(18.5*m*m).toFixed(1), normalMax=+(25*m*m).toFixed(1);
+  const labels=hist.map(x=>jalaliKeyToLabel(x.date));
+  const data=hist.map(x=>x.weight);
+  const lo=Math.min(...data), hi=Math.max(...data);
+  const c=chartThemeColors();
+  window._weightChartInst=new Chart(canvas,{
+    type:'line',
+    data:{labels, datasets:[{data, borderColor:'#A855F7', backgroundColor:'rgba(168,85,247,.15)', tension:.35, fill:true, pointBackgroundColor:'#EC4899', pointRadius:4}]},
+    options:{
+      responsive:true, plugins:{legend:{display:false}},
+      scales:{
+        y:{ min:Math.max(0,Math.floor(lo-3)), max:Math.ceil(hi+3), grid:{color:c.grid}, ticks:{color:c.tick} },
+        x:{ grid:{display:false}, ticks:{color:c.tick} }
+      },
+      elements:{point:{hoverRadius:6}}
+    },
+    plugins:[{
+      id:'zones',
+      beforeDraw(chart){
+        const {ctx,chartArea,scales}=chart; if(!chartArea)return;
+        const y=scales.y;
+        const zones=[
+          [y.min,normalMin,'rgba(56,189,248,.10)'],[normalMin,normalMax,'rgba(34,197,94,.12)'],
+          [normalMax,overMaxP(y),'rgba(245,158,11,.12)'],[overMaxP(y),y.max,'rgba(239,68,68,.12)']];
+        ctx.save();
+        zones.forEach(([zlo,zhi,color])=>{
+          const yTop=y.getPixelForValue(Math.min(zhi,y.max));
+          const yBot=y.getPixelForValue(Math.max(zlo,y.min));
+          ctx.fillStyle=color; ctx.fillRect(chartArea.left,yTop,chartArea.right-chartArea.left,yBot-yTop);
+        });
+        ctx.restore();
+      }
+    }]
+  });
+  function overMaxP(y){return Math.min(+(30*m*m).toFixed(1),y.max);}
+}
+function openWeightLogForm(id){
+  $('#modalSheet').innerHTML=`
+    <div class="modal-handle"></div>
+    <div class="modal-title">ثبت وزن جدید</div>
+    <div class="field"><label>تاریخ (امروز شمسی: ${todayJalaliStr()})</label><input id="wDate" value="${todayJalaliKey()}" class="mono"/></div>
+    <div class="field"><label>وزن (کیلوگرم)</label><input id="wVal" type="number" inputmode="decimal"/></div>
+    <button class="btn btn-primary" onclick="saveWeightLog('${id}')">ثبت</button>`;
+  openModal();
+}
+function saveWeightLog(id){
+  const date=$('#wDate').value.trim(), w=+$('#wVal').value;
+  if(!w){toast('وزن را وارد کن');return;}
+  weightHistory[id]=weightHistory[id]||[];
+  const existing=weightHistory[id].find(x=>x.date===date);
+  if(existing)existing.weight=w; else weightHistory[id].push({date,weight:w});
+  const idx=athletes.findIndex(a=>a.id===id); if(idx>=0){athletes[idx].weight=w; athletes[idx].updatedAt=Date.now();}
+  persistAll(); closeModal(); toast('ثبت شد ✅'); refreshAthleteViews(id);
+}
+function refreshAthleteViews(id){
+  if(currentView==='my')renderMyView();
+  else if(currentView==='athlete-detail')renderAthleteDetail(id);
+  else if(currentView==='home')renderHome();
+}
+/* ---- Workout / Nutrition plan ---- */
+function renderWorkoutPlan(id,areaId,readonly){
+  const area=$('#'+areaId); if(!area)return;
+  const items=(athletePlans[id]?.workout)||[];
+  const vip=isPro()||isDemo();
+  const todayKey=todayJalaliKey();
+  area.innerHTML = items.length? items.map((it,i)=>{
+    const done=!!(it.done&&it.done[todayKey]);
+    const rest=+it.rest||0;
+    return `<div class="plan-item ${done?'plan-done':''}">
+      <button class="pi-check ${done?'on':''}" onclick="togglePlanDone('${id}','workout',${i})" title="انجام شد امروز"><span class="material-icons-round">${done?'check_circle':'radio_button_unchecked'}</span></button>
+      <div class="pi-main"><div class="t">${esc(it.name)}</div><div class="s">${it.sets?faDigits(it.sets)+' ست':''}${it.reps?' × '+faDigits(it.reps)+' تکرار':''}${rest?' · استراحت '+faDigits(rest)+' ثانیه':''}${it.notes?' · '+esc(it.notes):''}</div></div>
+      ${rest?`<button class="mini-btn" onclick="startPlanTimer('${id}','workout',${i})" title="تایمر استراحت">${vip?'<span class="material-icons-round">timer</span>':'<span class="vip-badge">VIP</span>'}</button>`:''}
+      ${readonly?'':`<button class="pi-del" onclick="removePlanItem('${id}','workout',${i})"><span class="material-icons-round">close</span></button>`}
+    </div>`;
+  }).join('') : `<div class="empty" style="margin:0 0 14px"><p>هنوز حرکتی اضافه نشده.</p></div>`;
+}
+function renderNutritionPlan(id,areaId,readonly){
+  const area=$('#'+areaId); if(!area)return;
+  const items=(athletePlans[id]?.nutrition)||[];
+  const vip=isPro()||isDemo();
+  area.innerHTML = items.length? items.map((it,i)=>{
+    const f=foodFactsFor(it.name);
+    const kcal=f&&f.kcal?Math.round(f.kcal*((+it.amount||0)/(+f.amount||1))):0;
+    return `<div class="plan-item"><div class="pi-main"><div class="t">${esc(it.name)}</div><div class="s">${faDigits(it.amount)} ${esc(it.unit)}${it.meal?' · '+esc(it.meal):''}${kcal?' · '+faDigits(kcal)+' کالری':''}</div></div>
+    ${readonly?'':`<button class="pi-del" onclick="removePlanItem('${id}','nutrition',${i})"><span class="material-icons-round">close</span></button>`}</div>`;
+  }).join('') + (vip?totalsHTML(id):(nutritionTotals(id).count?totalsLockedHTML():'')) : `<div class="empty" style="margin:0 0 14px"><p>هنوز غذایی اضافه نشده.</p></div>`;
+}
+function foodFactsFor(name){const f=foods.find(x=>x.name===name);return f&&f.facts?f.facts:null;}
+function nutritionTotals(id){
+  const items=(athletePlans[id]?.nutrition)||[];
+  const t={kcal:0,protein:0,carbs:0,fat:0,count:0};
+  items.forEach(it=>{
+    const f=foods.find(x=>x.name===it.name);
+    if(!f||!f.facts)return;
+    const ratio=(+it.amount||0)/(+f.amount||1);
+    t.kcal+=Math.round((f.facts.kcal||0)*ratio);
+    t.protein+=Math.round((f.facts.protein||0)*ratio);
+    t.carbs+=Math.round((f.facts.carbs||0)*ratio);
+    t.fat+=Math.round((f.facts.fat||0)*ratio);
+    t.count++;
+  });
+  return t;
+}
+function totalsHTML(id){
+  const t=nutritionTotals(id);
+  if(!t.count)return '';
+  return `<div class="totals-row"><div><span>کالری</span><b class="mono">${faDigits(t.kcal)}</b></div><div><span>پروتئین</span><b class="mono">${faDigits(t.protein)} گرم</b></div><div><span>کربوهیدرات</span><b class="mono">${faDigits(t.carbs)} گرم</b></div><div><span>چربی</span><b class="mono">${faDigits(t.fat)} گرم</b></div></div>`;
+}
+function totalsLockedHTML(){
+  return `<div class="totals-locked" onclick="openUpgrade('محاسبه کالری و ماکرو برنامه غذایی')"><span class="vip-badge">VIP</span> محاسبه کالری و ماکرو — نسخه حرفه‌ای</div>`;
+}
+function startPlanTimer(id,type,i){
+  const it=athletePlans[id]&&athletePlans[id][type]?athletePlans[id][type][i]:null;
+  if(!it)return;
+  if(!requirePro('تایمر استراحت بین ست‌ها'))return;
+  startRestTimer(+it.rest||60,it.name);
+}
+function togglePlanDone(id,type,i){
+  const items=athletePlans[id]&&athletePlans[id][type];
+  if(!items||!items[i])return;
+  const it=items[i];
+  if(!it.done)it.done={};
+  const k=todayJalaliKey();
+  it.done[k]=!it.done[k];
+  persistAll();
+  if(currentView==='athlete-detail'){if(type==='workout')renderWorkoutPlan(id,'workoutPlanArea');else renderNutritionPlan(id,'nutritionPlanArea');}
+  else renderMyView();
+}
+function removePlanItem(id,type,i){
+  if(!can('plans')){toast('دسترسی به ویرایش برنامه نداری');return;}
+  if(!athletePlans[id])return;
+  athletePlans[id][type].splice(i,1); persistAll();
+  if(currentView==='athlete-detail'){if(type==='workout')renderWorkoutPlan(id,'workoutPlanArea');else renderNutritionPlan(id,'nutritionPlanArea');}
+  else renderMyView();
+}
+function openPlanItemPicker(id,type){
+  if(!can('plans')){toast('دسترسی نداری');return;}
+  $('#modalSheet').innerHTML=`
+    <div class="modal-handle"></div>
+    <div class="modal-title">${type==='workout'?'انتخاب حرکت از بانک':'انتخاب غذا از بانک'}</div>
+    <div class="search-box"><input id="pickerSearch" placeholder="جستجو…" oninput="filterPicker('${type}')"/><span class="material-icons-round">search</span></div>
+    <div id="pickerList" style="max-height:40vh;overflow-y:auto"></div>`;
+  openModal(); window._pickerType=type; window._pickerAthlete=id; filterPicker(type);
+}
+function filterPicker(type){
+  const q=$('#pickerSearch').value.trim();
+  const bank= type==='workout'? exercises : foods;
+  const list=bank.filter(x=>!q||x.name.includes(q));
+  $('#pickerList').innerHTML = list.length? list.map(x=>`
+    <div class="bank-item" style="cursor:pointer" onclick="pickBankItem('${x.id}')">
+      <div class="bank-icon"><span class="material-icons-round">${type==='workout'?'fitness_center':'restaurant'}</span></div>
+      <div><div class="b-name">${esc(x.name)}</div><div class="b-sub">${type==='workout'?esc(x.group):faDigits(x.amount)+' '+esc(x.unit)+(x.facts&&x.facts.kcal?' · '+faDigits(x.facts.kcal)+' کالری':'')}</div></div>
+    </div>`).join('') : `<div class="empty"><p>موردی یافت نشد.</p></div>`;
+}
+function pickBankItem(itemId){
+  const type=window._pickerType, athId=window._pickerAthlete;
+  const bank= type==='workout'? exercises : foods;
+  const item=bank.find(x=>x.id===itemId);
+  if(type==='workout'){
+    $('#modalSheet').innerHTML=`
+      <div class="modal-handle"></div>
+      <div class="modal-title">${esc(item.name)}</div>
+      <div class="field-row">
+        <div class="field"><label>تعداد ست</label><input id="pSets" type="number" inputmode="numeric" value="3"/></div>
+        <div class="field"><label>تعداد تکرار</label><input id="pReps" type="number" inputmode="numeric" value="12"/></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>استراحت بین ست‌ها (ثانیه)</label><input id="pRest" type="number" inputmode="numeric" value="90"/></div>
+        <div class="field"><label>توضیح (اختیاری)</label><input id="pNotes" placeholder="مثلاً وزنه متوسط"/></div>
+      </div>
+      <button class="btn btn-primary" onclick="confirmAddPlanItem('${athId}','workout','${item.id}')">افزودن به برنامه</button>`;
+  } else {
+    $('#modalSheet').innerHTML=`
+      <div class="modal-handle"></div>
+      <div class="modal-title">${esc(item.name)}</div>
+      <div class="field-row">
+        <div class="field"><label>مقدار</label><input id="pAmount" type="number" inputmode="decimal" value="${item.amount}"/></div>
+        <div class="field"><label>واحد</label><input id="pUnit" value="${esc(item.unit)}"/></div>
+      </div>
+      <div class="field"><label>وعده</label><select id="pMeal"><option>صبحانه</option><option>میان‌وعده</option><option>ناهار</option><option>عصرانه</option><option>شام</option><option>قبل تمرین</option><option>بعد تمرین</option></select></div>
+      <button class="btn btn-primary" onclick="confirmAddPlanItem('${athId}','nutrition','${item.id}')">افزودن به برنامه</button>`;
+  }
+}
+function confirmAddPlanItem(athId,type,itemId){
+  const bank= type==='workout'? exercises : foods;
+  const item=bank.find(x=>x.id===itemId);
+  athletePlans[athId]=athletePlans[athId]||{workout:[],nutrition:[]};
+  if(type==='workout'){
+    athletePlans[athId].workout.push({name:item.name, sets:$('#pSets').value, reps:$('#pReps').value, rest:$('#pRest').value, notes:$('#pNotes').value, done:{}});
+  } else {
+    athletePlans[athId].nutrition.push({name:item.name, amount:$('#pAmount').value, unit:$('#pUnit').value, meal:$('#pMeal').value});
+  }
+  persistAll(); closeModal(); toast('اضافه شد ✅');
+  if(window._fromQuickAdd){window._fromQuickAdd=false;go('athlete-detail',athId);return;}
+  if(currentView==='athlete-detail'){if(type==='workout')renderWorkoutPlan(athId,'workoutPlanArea');else renderNutritionPlan(athId,'nutritionPlanArea');}
+}
+
+/* ---- Habits ---- */
+function renderHabits(id,areaId){
+  const area=$('#'+areaId); if(!area)return;
+  const todayKey=todayJalaliKey();
+  habits[id]=habits[id]||{}; habits[id][todayKey]=habits[id][todayKey]||{};
+  const list=defaultHabitList();
+  area.innerHTML=`<div class="group-title" style="margin:0 0 10px">امروز — ${todayJalaliStr()}</div>` + list.map(h=>{
+    const on=!!habits[id][todayKey][h.id];
+    return `<div class="habit-row"><div class="h-name">${h.name}</div><div class="habit-toggle ${on?'on':''}" onclick="toggleHabit('${id}','${h.id}')"><div class="dot"></div></div></div>`;
+  }).join('');
+}
+function toggleHabit(id,hid){
+  const todayKey=todayJalaliKey();
+  habits[id]=habits[id]||{}; habits[id][todayKey]=habits[id][todayKey]||{};
+  habits[id][todayKey][hid]=!habits[id][todayKey][hid];
+  persistAll();
+  if(currentView==='athlete-detail')renderHabits(id,'habitsArea'); else renderMyView();
+}
+
+/* ---- Progress photos ---- */
+function renderPhotos(id,areaId){
+  const area=$('#'+areaId); if(!area)return;
+  window._photoAthId=id;
+  const list=(progressPhotos[id]||[]).slice().reverse();
+  area.innerHTML = `<div class="photo-add" onclick="document.getElementById('progPhotoInput').click()"><span class="material-icons-round">add_a_photo</span></div>` +
+    list.map((p, idx)=>`
+      <div class="pg-item">
+        <img src="${p.photo}"/>
+        <div class="pg-del" onclick="deleteProgressPhoto('${id}', ${list.length - 1 - idx})"><span class="material-icons-round">delete</span></div>
+        <div class="pg-date">${jalaliKeyToLabel(p.date)}</div>
+      </div>`).join('');
+}
+async function handleProgressPhotoUpload(e){
+  const f=e.target.files[0]; if(!f || !window._photoAthId)return;
+  const pid=window._photoAthId;
+  if(!isPro()&&!isDemo()&&(progressPhotos[pid]||[]).length>=LIMITS.photos){
+    openUpgrade(`عکس‌های پیشرفت بیشتر (رایگان: ${faDigits(LIMITS.photos)} عکس برای هر نفر)`);
+    e.target.value=''; return;
+  }
+  const res=await compressImage(f);
+  const id=window._photoAthId;
+  progressPhotos[id]=progressPhotos[id]||[];
+  progressPhotos[id].push({date:todayJalaliKey(),photo:res});
+  persistAll(); refreshAthleteViews(id);
+  e.target.value='';
+}
+function deleteProgressPhoto(id, idx){
+  if(!confirm('عکس پاک شود؟'))return;
+  progressPhotos[id].splice(idx, 1);
+  persistAll(); refreshAthleteViews(id);
+}
+
+/* ---- Session notes ---- */
+function renderSessionNotes(id,areaId){
+  const area=$('#'+areaId); if(!area)return;
+  const list=(sessionNotes[id]||[]).slice().reverse();
+  area.innerHTML = list.length? list.map((n, idx)=>`
+    <div class="note-card">
+      <div class="n-date">${jalaliKeyToLabel(n.date)}</div>
+      <div class="n-text">${esc(n.text)}</div>
+      <div style="margin-top:6px;display:flex;justify-content:flex-end"><button class="mini-btn" onclick="deleteSessionNote('${id}',${list.length - 1 - idx})"><span class="material-icons-round">delete</span></button></div>
+    </div>`).join('') : `<div class="empty" style="margin:0"><p>یادداشتی ثبت نشده.</p></div>`;
+}
+function openSessionNoteForm(id){
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">یادداشت جلسه</div>
+    <div class="field"><label>متن یادداشت</label><textarea id="snText" rows="4" placeholder="مثلاً امروز وزنه‌ها بالا رفت، خستگی کم بود…"></textarea></div>
+    <button class="btn btn-primary" onclick="saveSessionNote('${id}')">ثبت یادداشت</button>`;
+  openModal();
+}
+function saveSessionNote(id){
+  const text=$('#snText').value.trim(); if(!text){toast('متن را وارد کن');return;}
+  sessionNotes[id]=sessionNotes[id]||[]; sessionNotes[id].push({date:todayJalaliKey(),text});
+  persistAll(); closeModal(); toast('ثبت شد ✅'); refreshAthleteViews(id);
+}
+function deleteSessionNote(id, idx){
+  if(!confirm('یادداشت پاک شود؟'))return;
+  sessionNotes[id].splice(idx, 1); persistAll(); refreshAthleteViews(id);
+}
+
+/* ================= MY VIEW (ورزشکار) ================= */
+let activeMyTab='workout';
+function renderMyView(){
+  const id=SESSION?.athleteId;
+  const a=athletes.find(x=>x.id===id);
+  if(!a){logout();return;}
+  const sm=smartAssessment(a);
+  const p=athletePlans[id]||{workout:[],nutrition:[]};
+  $('#myView').innerHTML=`
+    <div class="profile-hero" style="margin-top:16px">
+      <div class="profile-photo" style="cursor:default">${a.photo?`<img src="${a.photo}"/>`:esc(initials(a.name))}</div>
+      <h2>${esc(a.name)}</h2>
+      <div class="meta">${a.goal?esc(a.goal):''} ${sm.bf?' · چربی '+faDigits(sm.bf.value)+'٪':''}</div>
+      <div class="profile-stats">
+        <div class="pstat"><b class="mono">${a.height?faDigits(a.height):'—'}</b><span>قد (سانتی‌متر)</span></div>
+        <div class="pstat"><b class="mono">${a.weight?faDigits(a.weight):'—'}</b><span>وزن (کیلوگرم)</span></div>
+        <div class="pstat"><b class="mono" style="color:${sm.verdict.color}">${sm.b?faDigits(sm.b):'—'}</b><span>BMI</span></div>
+      </div>
+      <div class="verdict-chip" style="background:color-mix(in srgb, ${sm.verdict.color} 16%, transparent);color:${sm.verdict.color}">🎯 ${sm.verdict.label}</div>
+      <div class="metric-rows" style="margin-bottom:6px">${smartMetricsHTML(sm)}</div>
+      ${sm.bmiMisleading?'<div class="warn-note">💪 BMI به دلیل عضلاتت بیشتر نشان داده می‌شود؛ وضعیت چربی بدنت خوب است.</div>':''}
+    </div>
+    <div class="page-pad">
+      <div class="section-header" style="margin:6px 0 8px"><h3>خروجی برنامه</h3></div>
+      <div class="export-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="export-btn" onclick="openPrintPreview('${id}')"><span class="material-icons-round">print</span>چاپ</div>
+        <div class="export-btn" onclick="exportPDF('${id}')"><span class="material-icons-round">picture_as_pdf</span>PDF</div>
+        <div class="export-btn" onclick="exportWord('${id}')"><span class="material-icons-round">description</span>Word</div>
+        <div class="export-btn" onclick="sharePlan('${id}')"><span class="material-icons-round">share</span>اشتراک</div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <button class="tab-btn ${activeMyTab==='workout'?'active':''}" onclick="switchMyTab('workout')">برنامه تمرینی</button>
+      <button class="tab-btn ${activeMyTab==='nutrition'?'active':''}" onclick="switchMyTab('nutrition')">برنامه غذایی</button>
+      <button class="tab-btn ${activeMyTab==='habits'?'active':''}" onclick="switchMyTab('habits')">عادت‌ها</button>
+      <button class="tab-btn ${activeMyTab==='photos'?'active':''}" onclick="switchMyTab('photos')">عکس‌ها</button>
+      <button class="tab-btn ${activeMyTab==='notes'?'active':''}" onclick="switchMyTab('notes')">یادداشت</button>
+    </div>
+    <div class="tab-content ${activeMyTab==='workout'?'active':''}" id="my-tab-workout"><div id="myWorkoutArea"></div></div>
+    <div class="tab-content ${activeMyTab==='nutrition'?'active':''}" id="my-tab-nutrition"><div id="myNutritionArea"></div></div>
+    <div class="tab-content ${activeMyTab==='habits'?'active':''}" id="my-tab-habits"><div id="myHabitsArea"></div></div>
+    <div class="tab-content ${activeMyTab==='photos'?'active':''}" id="my-tab-photos"><div class="photo-grid" id="myPhotosArea"></div></div>
+    <div class="tab-content ${activeMyTab==='notes'?'active':''}" id="my-tab-notes">
+      <button class="add-row-btn" onclick="openSessionNoteForm('${id}')">+ یادداشت جدید</button>
+      <div id="myNotesArea"></div>
+    </div>
+    <div class="page-pad">
+      <div class="gauge-wrap no-print" style="margin:10px 0 0">
+        <h3>روند وزن</h3>
+        <button class="btn btn-secondary" style="margin-bottom:8px" onclick="openWeightLogForm('${id}')">+ ثبت وزن جدید</button>
+        <div id="myWeightChartWrap"></div>
+      </div>
+      <button class="btn btn-secondary" style="margin-top:14px" onclick="logout()">خروج از حساب</button>
+    </div>`;
+  renderWorkoutPlan(id,'myWorkoutArea',true);
+  renderNutritionPlan(id,'myNutritionArea',true);
+  renderHabits(id,'myHabitsArea');
+  renderPhotos(id,'myPhotosArea');
+  renderSessionNotes(id,'myNotesArea');
+  renderWeightChart(id,a,'myWeightChartWrap');
+}
+function switchMyTab(tab){activeMyTab=tab; renderMyView();}
+
+/* ================= EXERCISE BANK ================= */
+const MUSCLE_GROUPS=['سینه','پشت','پا','شانه','بازو','شکم','کل بدن'];
+function renderExerciseBank(){
+  const q=($('#exSearch')?.value||'').trim();
+  const filtered=exercises.filter(x=>!q||x.name.includes(q));
+  let html='';
+  MUSCLE_GROUPS.forEach(g=>{
+    const items=filtered.filter(x=>x.group===g);
+    if(!items.length)return;
+    html+=`<div class="group-title">${g}</div><div class="list-card">${items.map(x=>`
+      <div class="bank-item"><div class="bank-icon"><span class="material-icons-round">fitness_center</span></div>
+      <div style="flex:1"><div class="b-name">${esc(x.name)}</div></div>
+      <div class="bank-actions"><button class="mini-btn" onclick="openExerciseForm('${x.id}')"><span class="material-icons-round">edit</span></button>
+      <button class="mini-btn" onclick="deleteExercise('${x.id}')"><span class="material-icons-round">delete</span></button></div></div>`).join('')}</div>`;
+  });
+  $('#exerciseBankWrap').innerHTML = html || `<div class="empty"><p>حرکتی یافت نشد.</p></div>`;
+}
+function openExerciseForm(id){
+  if(!can('banks')){toast('دسترسی به بانک حرکات نداری');return;}
+  const x=id? exercises.find(e=>e.id===id) : {name:'',group:'سینه'};
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">${id?'ویرایش حرکت':'حرکت جدید'}</div>
+    <div class="field"><label>نام حرکت</label><input id="exName" value="${esc(x.name)}"/></div>
+    <div class="field"><label>گروه عضلانی</label><select id="exGroup">${MUSCLE_GROUPS.map(g=>`<option ${g===x.group?'selected':''}>${g}</option>`).join('')}</select></div>
+    <div class="btn-row">${id?`<button class="btn btn-danger" onclick="deleteExercise('${id}')">حذف</button>`:''}
+    <button class="btn btn-primary" onclick="saveExercise('${id||''}')">ذخیره</button></div>`;
+  openModal();
+}
+function saveExercise(id){
+  const name=$('#exName').value.trim(); if(!name){toast('نام را وارد کن');return;}
+  const group=$('#exGroup').value;
+  if(id){const idx=exercises.findIndex(e=>e.id===id); exercises[idx]={...exercises[idx],name,group};}
+  else exercises.push({id:uid(),name,group});
+  persistAll(); closeModal(); toast('ذخیره شد ✅'); renderExerciseBank();
+}
+function deleteExercise(id){if(!can('banks')){toast('دسترسی نداری');return;}if(!confirm('این حرکت حذف شود؟'))return; exercises=exercises.filter(e=>e.id!==id); persistAll(); closeModal(); renderExerciseBank();}
+
+/* ================= FOOD BANK ================= */
+const FOOD_CATS=['پروتئین','کربوهیدرات','چربی مفید','لبنیات','میوه','سبزیجات','مایعات','سایر'];
+function renderFoodBank(){
+  const q=($('#foodSearch')?.value||'').trim();
+  const filtered=foods.filter(x=>!q||x.name.includes(q));
+  let html='';
+  FOOD_CATS.forEach(c=>{
+    const items=filtered.filter(x=>x.cat===c);
+    if(!items.length)return;
+    html+=`<div class="group-title">${c}</div><div class="list-card">${items.map(x=>`
+      <div class="bank-item"><div class="bank-icon"><span class="material-icons-round">restaurant</span></div>
+      <div style="flex:1"><div class="b-name">${esc(x.name)}</div><div class="b-sub">${faDigits(x.amount)} ${esc(x.unit)}${x.facts&&x.facts.kcal?' · '+faDigits(x.facts.kcal)+' کالری':''}</div></div>
+      <div class="bank-actions"><button class="mini-btn" onclick="openFoodForm('${x.id}')"><span class="material-icons-round">edit</span></button>
+      <button class="mini-btn" onclick="deleteFood('${x.id}')"><span class="material-icons-round">delete</span></button></div></div>`).join('')}</div>`;
+  });
+  $('#foodBankWrap').innerHTML = html || `<div class="empty"><p>غذایی یافت نشد.</p></div>`;
+}
+function openFoodForm(id){
+  if(!can('banks')){toast('دسترسی به بانک غذا نداری');return;}
+  const x=id? foods.find(f=>f.id===id) : {name:'',unit:'گرم',amount:100,cat:'پروتئین',facts:{}};
+  const fc=x.facts||{};
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">${id?'ویرایش غذا':'غذای جدید'}</div>
+    <div class="field"><label>نام غذا</label><input id="fdName" value="${esc(x.name)}"/></div>
+    <div class="field-row">
+      <div class="field"><label>مقدار پیش‌فرض</label><input id="fdAmount" type="number" inputmode="decimal" value="${x.amount}"/></div>
+      <div class="field"><label>واحد</label><input id="fdUnit" value="${esc(x.unit)}" placeholder="قاشق غذاخوری / لیوان / گرم…"/></div>
+    </div>
+    <div class="field"><label>دسته</label><select id="fdCat">${FOOD_CATS.map(c=>`<option ${c===x.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="group-title" style="margin:2px 0 8px">⚡ ارزش غذایی (اختیاری — برای محاسبه کالری برنامه‌ها)</div>
+    <div class="field-row"><div class="field"><label>کالری</label><input id="fdKcal" type="number" value="${fc.kcal||''}"/></div><div class="field"><label>پروتئین (گرم)</label><input id="fdProt" type="number" value="${fc.protein||''}"/></div></div>
+    <div class="field-row"><div class="field"><label>کربوهیدرات (گرم)</label><input id="fdCarb" type="number" value="${fc.carbs||''}"/></div><div class="field"><label>چربی (گرم)</label><input id="fdFat" type="number" value="${fc.fat||''}"/></div></div>
+    <div class="btn-row">${id?`<button class="btn btn-danger" onclick="deleteFood('${id}')">حذف</button>`:''}
+    <button class="btn btn-primary" onclick="saveFood('${id||''}')">ذخیره</button></div>`;
+  openModal();
+}
+function saveFood(id){
+  const name=$('#fdName').value.trim(); if(!name){toast('نام را وارد کن');return;}
+  const facts={kcal:+$('#fdKcal').value||null,protein:+$('#fdProt').value||null,carbs:+$('#fdCarb').value||null,fat:+$('#fdFat').value||null};
+  const data={name, amount:+$('#fdAmount').value||1, unit:$('#fdUnit').value.trim()||'عدد', cat:$('#fdCat').value, facts};
+  if(id){const idx=foods.findIndex(f=>f.id===id); foods[idx]={...foods[idx],...data};}
+  else foods.push({id:uid(),...data});
+  persistAll(); closeModal(); toast('ذخیره شد ✅'); renderFoodBank();
+}
+function deleteFood(id){if(!can('banks')){toast('دسترسی نداری');return;}if(!confirm('این غذا حذف شود؟'))return; foods=foods.filter(f=>f.id!==id); persistAll(); closeModal(); renderFoodBank();}
+
+/* ================= TEMPLATES ================= */
+function renderTemplates(){
+  let html='';
+  if(templates.workout.length){
+    html+=`<div class="group-title">قالب‌های برنامه تمرینی</div><div class="list-card">${templates.workout.map(t=>`
+      <div class="bank-item"><div class="bank-icon"><span class="material-icons-round">assignment</span></div>
+      <div style="flex:1"><div class="b-name">${esc(t.name)}</div><div class="b-sub">${faDigits(t.items.length)} حرکت</div></div>
+      <div class="bank-actions"><button class="mini-btn" onclick="applyTemplate('${t.id}','workout')"><span class="material-icons-round">download</span></button>
+      <button class="mini-btn" onclick="deleteTemplate('${t.id}','workout')"><span class="material-icons-round">delete</span></button></div></div>`).join('')}</div>`;
+  }
+  if(templates.nutrition.length){
+    html+=`<div class="group-title">قالب‌های برنامه غذایی</div><div class="list-card">${templates.nutrition.map(t=>`
+      <div class="bank-item"><div class="bank-icon"><span class="material-icons-round">assignment</span></div>
+      <div style="flex:1"><div class="b-name">${esc(t.name)}</div><div class="b-sub">${faDigits(t.items.length)} قلم</div></div>
+      <div class="bank-actions"><button class="mini-btn" onclick="applyTemplate('${t.id}','nutrition')"><span class="material-icons-round">download</span></button>
+      <button class="mini-btn" onclick="deleteTemplate('${t.id}','nutrition')"><span class="material-icons-round">delete</span></button></div></div>`).join('')}</div>`;
+  }
+  $('#templatesWrap').innerHTML = html || `<div class="empty"><span class="material-icons-round">assignment</span><p>هنوز قالبی نساختی.<br>برنامه‌ی یک ورزشکار را می‌توانی به‌عنوان قالب ذخیره کنی.</p></div>`;
+}
+function openTemplateForm(type){
+  if(!can('templates')){toast('دسترسی به قالب‌ها نداری');return;}
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">قالب جدید (${type==='workout'?'تمرینی':'غذایی'})</div>
+    <div class="field"><label>نام قالب</label><input id="tplName" placeholder="مثلاً برنامه مبتدی هفته اول"/></div>
+    <div class="field"><label>ساخت از روی برنامه‌ی کدام ورزشکار؟</label>
+    <select id="tplSource"><option value="">— خالی —</option>${athletes.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+    <button class="btn btn-primary" onclick="saveTemplate('${type}')">ذخیره قالب</button>`;
+  openModal();
+}
+function saveTemplate(type){
+  const name=$('#tplName').value.trim(); if(!name){toast('نام را وارد کن');return;}
+  if(!isPro()&&!isDemo()&&(templates.workout.length+templates.nutrition.length)>=LIMITS.templates){
+    openUpgrade(`قالب‌های بیشتر (رایگان: ${faDigits(LIMITS.templates)} قالب)`);
+    return;
+  }
+  const src=$('#tplSource').value;
+  let items=[];
+  if(src && athletePlans[src]) items=JSON.parse(JSON.stringify(athletePlans[src][type]||[]));
+  templates[type].push({id:uid(),name,items});
+  persistAll(); closeModal(); toast('قالب ذخیره شد ✅'); renderTemplates();
+}
+function deleteTemplate(id,type){if(!can('templates')){toast('دسترسی نداری');return;}templates[type]=templates[type].filter(t=>t.id!==id); persistAll(); renderTemplates();}
+function applyTemplate(tplId,type){
+  if(!athletes.length){toast('اول یک ورزشکار اضافه کن');return;}
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">اعمال قالب به کدام ورزشکار؟</div>
+    <div class="field"><select id="applyTarget">${athletes.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+    <button class="btn btn-primary" onclick="doApplyTemplate('${tplId}','${type}')">اعمال قالب</button>`;
+  openModal();
+}
+function doApplyTemplate(tplId,type){
+  const target=$('#applyTarget').value; const tpl=templates[type].find(t=>t.id===tplId);
+  athletePlans[target]=athletePlans[target]||{workout:[],nutrition:[]};
+  athletePlans[target][type]=athletePlans[target][type].concat(JSON.parse(JSON.stringify(tpl.items)));
+  persistAll(); closeModal(); toast('اعمال شد ✅'); go('athlete-detail',target);
+}
+
+/* ================= NOTES ================= */
+function renderNotes(){
+  const list=[...generalNotes].reverse();
+  $('#notesWrap').innerHTML = list.length? list.map(n=>`<div class="note-card" style="margin:0 16px 8px"><div class="n-date">${jalaliKeyToLabel(n.date)}</div><div class="n-text">${esc(n.text)}</div>
+    <div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="mini-btn" onclick="deleteGeneralNote('${n.id}')"><span class="material-icons-round">delete</span></button></div></div>`).join('') :
+    `<div class="empty"><span class="material-icons-round">sticky_note_2</span><p>یادداشتی ثبت نشده.</p></div>`;
+}
+function openNoteForm(){
+  if(!can('notes')){toast('دسترسی به یادداشت‌ها نداری');return;}
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">یادداشت جدید</div>
+    <div class="field"><textarea id="genNoteText" rows="4" placeholder="یادداشت خود را بنویس…"></textarea></div>
+    <button class="btn btn-primary" onclick="saveGeneralNote()">ثبت</button>`;
+  openModal();
+}
+function saveGeneralNote(){
+  const text=$('#genNoteText').value.trim(); if(!text)return;
+  generalNotes.push({id:uid(),date:todayJalaliKey(),text}); persistAll(); closeModal(); renderNotes();
+}
+function deleteGeneralNote(id){if(!can('notes')){toast('دسترسی نداری');return;}generalNotes=generalNotes.filter(n=>n.id!==id); persistAll(); renderNotes();}
+
+/* ================= SETTINGS ================= */
+function renderSettings(){
+  $('#setGymName').value=gymSettings.gymName||''; $('#setCoachName').value=gymSettings.coachName||''; $('#setSlogan').value=gymSettings.slogan||''; $('#setGymPhone').value=gymSettings.phone||''; $('#setGymAddress').value=gymSettings.address||'';
+  $('#logoPicker').innerHTML=gymSettings.logo?`<img src="${gymSettings.logo}"/>`:'<span class="material-icons-round">add_a_photo</span>';
+  const themePref=dbGet('theme','dark'); ['Light','Dark','System'].forEach(x=>{const e=$('#themeOpt'+x);if(e)e.classList.toggle('active',themePref===x.toLowerCase());});
+  ['logo','coach','contact','photos','page'].forEach(k=>{const e=$('#opt'+k.charAt(0).toUpperCase()+k.slice(1));if(e)e.classList.toggle('on',!!reportSettings[k]);});
+  $('#setPaper').value=reportSettings.paper||'A4'; $('#setOrientation').value=reportSettings.orientation||'portrait';
+  $('#optLock').classList.toggle('on',!!securitySettings.enabled); $('#lockTimeout').value=String(securitySettings.timeout||0);
+  $('#setCoachPin').value=''; $('#setCoachPin2').value='';
+  const b=$('#bioBtn'); if(b)b.textContent=securitySettings.biometric?'✅ بیومتریک فعال است':'👆 فعال‌سازی اثر انگشت / Face ID';
+  /* بلوک‌ها بر اساس دسترسی */
+  const showBlock=(id,ok)=>{const el=document.getElementById(id);if(el)el.style.display=ok?'block':'none';};
+  showBlock('blockGym',can('settings'));
+  showBlock('blockTheme',can('settings'));
+  showBlock('blockPrint',can('settings')||can('reports'));
+  showBlock('blockSecurity',can('settings'));
+  showBlock('blockSync',can('settings'));
+  showBlock('blockLic',SESSION&&SESSION.role==='coach');
+  showBlock('blockStaff',SESSION&&SESSION.role==='coach');
+  showBlock('blockAcc',SESSION&&SESSION.role==='coach');
+  showBlock('blockBackup',can('settings'));
+  /* اشتراک */
+  const lic=$('#licBox');
+  if(lic){
+    if(isDemo())lic.innerHTML='<div class="muted">🎬 در حالت نمایشی همه امکانات باز است. برای استفاده واقعی، از حالت نمایشی خارج شو و اشتراک بگیر.</div>';
+    else if(isPro()){
+      const l=licenseInfo();
+      lic.innerHTML=`<div class="lic-pro">✅ نسخه حرفه‌ای فعال است${l&&l.expiresAt?' · اعتبار تا '+new Date(l.expiresAt).toLocaleDateString('fa-IR'):''}${l&&!l.expiresAt?' · مادام‌العمر':''}</div><div class="muted" style="margin-top:6px">${PRICING.contact}</div>`;
+    } else {
+      lic.innerHTML=`<div class="lic-free">نسخه رایگان · محدودیت‌ها: ${faDigits(LIMITS.athletes)} ورزشکار، ${faDigits(LIMITS.templates)} قالب، ${faDigits(LIMITS.photos)} عکس برای هر نفر، ${faDigits(LIMITS.devicesFree)} دستگاه</div><button class="btn btn-primary" style="margin-top:10px" onclick="openUpgrade('ارتقا به نسخه حرفه‌ای')">⚡ مزایا و خرید نسخه حرفه‌ای</button>`;
+    }
+  }
+  const dv=$('#licDevices');
+  if(dv)dv.textContent=window._devInfo?`دستگاه‌های فعال: ${faDigits(window._devInfo.count)} از ${faDigits(window._devInfo.limit)}${window._devInfo.over?' — بیش از حد مجاز!':''}`:'';
+  /* حساب مربی */
+  const acc=$('#accBox');
+  if(acc){
+    if(coachAccount)acc.innerHTML=`<div class="settings-row"><span>نام کاربری</span><b class="mono">${esc(coachAccount.username)}</b></div><div class="field" style="margin-top:10px"><label>نام نمایشی</label><input id="accName" value="${esc(coachAccount.name||'')}"/></div><div class="field-row"><div class="field"><label>رمز جدید (خالی = بدون تغییر)</label><input id="accPass" type="password" autocomplete="new-password"/></div><div class="field"><label>تکرار رمز</label><input id="accPass2" type="password" autocomplete="new-password"/></div></div><button class="btn btn-secondary" onclick="saveCoachAccount()">ذخیره حساب</button><div class="muted" style="margin-top:8px">با همین نام کاربری و رمز از هر دستگاه دیگری می‌توانی وارد شوی («ورود از دستگاه جدید» در صفحه ورود).</div>`;
+    else acc.innerHTML='<div class="muted">حساب مربی ساخته نشده — از صفحه ورود بساز.</div>';
+  }
+  renderStaff();
+  const cfg=syncConfig();
+  $('#syncServer').value=cfg.serverUrl||'';
+  $('#optAutoSync').classList.toggle('on',!!cfg.auto);
+  const box=$('#clubCodeBox');
+  if(box){
+    if(cfg.clubId&&cfg.secret){
+      box.innerHTML=`<div class="code-chip"><div>کد اتصال:<br/><b class="mono">${esc(cfg.clubId)}.${esc(cfg.secret)}</b></div><button onclick="copyClubCode()">کپی</button></div>
+        <div class="muted">این کد را به ورزشکاران بده تا از دستگاه خودشان وارد شوند.</div>`;
+    } else {
+      box.innerHTML=`<div class="muted">هنوز کد باشگاهی ساخته نشده.</div><button class="btn btn-secondary" style="margin-top:8px" onclick="ensureClub()">🏷 ساخت کد باشگاه</button>`;
+    }
+  }
+  const st=$('#syncStatusLine');
+  if(st){
+    let txt='وضعیت: ';
+    if(isDemo())txt='حالت نمایشی — همگام‌سازی غیرفعال است';
+    else if(!cfg.serverUrl)txt+='سرور تنظیم نشده (فقط آفلاین)';
+    else if(!cfg.clubId)txt+='کد باشگاه ساخته نشده';
+    else if(!navigator.onLine)txt+='آفلاین — بعد از اتصال خودکار سینک می‌شود';
+    else if(Object.keys(syncDirty).length)txt+=`${faDigits(Object.keys(syncDirty).length)} تغییر در انتظار ارسال`;
+    else txt+='همه‌چیز همگام است ✅';
+    if(!isDemo()&&cfg.lastSyncAt)txt+=` · آخرین سینک: ${new Date(cfg.lastSyncAt).toLocaleDateString('fa-IR')} ساعت ${new Date(cfg.lastSyncAt).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}`;
+    st.textContent=txt;
+  }
+  updateSyncUI();
+}
+async function handleLogoUpload(e){const f=e.target.files[0];if(!f)return;const res=await compressImage(f,400,400);gymSettings.logo=res;$('#logoPicker').innerHTML=`<img src="${res}"/>`;persistAll();}
+function saveGymSettings(){gymSettings.gymName=$('#setGymName').value.trim()||'باشگاه من';gymSettings.coachName=$('#setCoachName').value.trim();gymSettings.slogan=$('#setSlogan').value.trim();gymSettings.phone=$('#setGymPhone').value.trim();gymSettings.address=$('#setGymAddress').value.trim();persistAll();applyGymBrand();toast('تنظیمات ذخیره شد ✅');}
+function applyGymBrand(){$('#hdrGymName').textContent=gymSettings.gymName;$('#hdrCoachName').textContent=(SESSION&&SESSION.role==='athlete')?(athletes.find(a=>a.id===SESSION.athleteId)?.name||'ورزشکار'):((SESSION&&SESSION.role==='staff')?(staffById(SESSION.staffId)?.name||'کادر'):(gymSettings.coachName||'مربی'));$('#brandAvatar').innerHTML=gymSettings.logo?`<img src="${gymSettings.logo}"/>`:esc(initials(gymSettings.gymName));}
+function applyThemePreference(pref){
+  const effective=pref==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):pref;
+  document.documentElement.setAttribute('data-theme',effective);
+}
+function setTheme(t){dbSet('theme',t);applyThemePreference(t);renderSettings();}
+if(window.matchMedia){
+  const _themeMedia=window.matchMedia('(prefers-color-scheme: dark)');
+  const _themeChanged=()=>{if(dbGet('theme','dark')==='system')applyThemePreference('system');};
+  if(_themeMedia.addEventListener)_themeMedia.addEventListener('change',_themeChanged);else if(_themeMedia.addListener)_themeMedia.addListener(_themeChanged);
+}
+function toggleReportOpt(k){reportSettings[k]=!reportSettings[k];persistAll();renderSettings();}
+function saveReportSetting(){reportSettings.paper=$('#setPaper').value;reportSettings.orientation=$('#setOrientation').value;persistAll();}
+function toggleLock(){
+  securitySettings.enabled=!securitySettings.enabled;
+  if(securitySettings.enabled&&!securitySettings.pinHash&&!securitySettings.biometric){toast('اول یک PIN تنظیم کن');securitySettings.enabled=false;}
+  persistAll();renderSettings();
+}
+function saveSecuritySetting(){securitySettings.timeout=+$('#lockTimeout').value||0;persistAll();}
+async function saveCoachPin(){
+  const p1=$('#setCoachPin').value.trim(), p2=$('#setCoachPin2').value.trim();
+  if(!p1){toast('PIN جدید را وارد کن');return;}
+  if(!/^\d{4,6}$/.test(p1)){toast('PIN باید ۴ تا ۶ رقم باشد');return;}
+  if(p1!==p2){toast('دو PIN یکسان نیستند');return;}
+  securitySettings.pinHash=await sha256(p1);
+  securitySettings.enabled=true;
+  persistAll();renderSettings();toast('PIN مربی ذخیره شد 🔐');
+}
+async function clearAllData(){if(!confirm('تمام اطلاعات ورزشکاران، برنامه‌ها و تنظیمات پاک شود؟'))return;if(!confirm('این کار قابل بازگشت نیست. ادامه می‌دهی؟'))return;DB_KEYS.concat(SYNC_KEYS).forEach(k=>localStorage.removeItem(DB_PREFIX+k));location.reload();}
+
+/* ---- حساب مربی ---- */
+async function saveCoachAccount(){
+  if(!coachAccount)return;
+  const name=$('#accName').value.trim();
+  const p1=$('#accPass').value, p2=$('#accPass2').value;
+  if(name)coachAccount.name=name;
+  if(p1){
+    if(p1.length<6){toast('رمز حداقل ۶ کاراکتر');return;}
+    if(p1!==p2){toast('دو رمز یکسان نیستند');return;}
+    coachAccount.passHash=await sha256(p1+'|'+coachAccount.username);
+  }
+  persistAll(); renderSettings(); toast('حساب ذخیره شد ✅');
+}
+
+/* ---- کادر (دستیارها) ---- */
+const PERM_LABELS={athletes:'مدیریت ورزشکاران',plans:'برنامه‌های تمرین و غذا',banks:'بانک حرکات و غذا',templates:'قالب‌ها',notes:'یادداشت‌ها',reports:'گزارش و خروجی (چاپ/PDF)',settings:'تنظیمات باشگاه'};
+function renderStaff(){
+  const box=$('#staffList'); if(!box)return;
+  if(!staffList.length){box.innerHTML='<div class="muted">هنوز دستیاری اضافه نشده.</div>';return;}
+  box.innerHTML=staffList.map(s=>`<div class="staff-row"><div style="flex:1"><b>${esc(s.name)}</b><div class="muted mono" dir="ltr">@${esc(s.username)}</div><div class="muted">${s.perms?Object.keys(s.perms).filter(k=>s.perms[k]).map(k=>PERM_LABELS[k]||k).join('، ')||'بدون دسترسی':''}</div></div><button class="mini-btn" onclick="openStaffForm('${s.id}')"><span class="material-icons-round">edit</span></button><button class="mini-btn" onclick="deleteStaff('${s.id}')"><span class="material-icons-round">delete</span></button></div>`).join('');
+}
+function openStaffForm(id){
+  const s=id?staffList.find(x=>x.id===id):{name:'',username:'',perms:{athletes:true,plans:true,reports:true}};
+  const checked=k=>s.perms&&s.perms[k]?'checked':'';
+  $('#modalSheet').innerHTML=`<div class="modal-handle"></div><div class="modal-title">${id?'ویرایش دستیار':'دستیار (کادر) جدید'}</div>
+    <div class="field"><label>نام و نام‌خانوادگی</label><input id="stName" value="${esc(s.name||'')}"/></div>
+    <div class="field"><label>نام کاربری (انگلیسی)</label><input id="stUser" class="mono" dir="ltr" value="${esc(s.username||'')}" autocomplete="off"/></div>
+    <div class="field"><label>رمز عبور ${id?'(خالی = بدون تغییر)':''}</label><input id="stPass" type="password" autocomplete="new-password"/></div>
+    <div class="group-title" style="margin:4px 0 6px">دسترسی‌هایی که دارد:</div>
+    ${Object.keys(PERM_LABELS).map(k=>`<div class="settings-row"><span>${PERM_LABELS[k]}</span><div class="switch ${checked(k)?'on':''}" id="perm_${k}" onclick="this.classList.toggle('on')"><i></i></div></div>`).join('')}
+    <button class="btn btn-primary" onclick="saveStaff('${id||''}')">ذخیره</button>`;
+  openModal();
+}
+async function saveStaff(id){
+  const name=$('#stName').value.trim(), u=$('#stUser').value.trim().toLowerCase(), p=$('#stPass').value;
+  if(!name||!u){toast('نام و نام کاربری را وارد کن');return;}
+  if(!/^[a-zA-Z0-9_.-]{3,20}$/.test(u)){toast('نام کاربری ۳ تا ۲۰ حرف/عدد انگلیسی باشد');return;}
+  if(!id&&!p){toast('رمز عبور را وارد کن');return;}
+  if(p&&p.length<6){toast('رمز حداقل ۶ کاراکتر');return;}
+  if(!id&&(staffList.some(s=>s.username===u)||(coachAccount&&coachAccount.username===u))){toast('این نام کاربری قبلاً استفاده شده');return;}
+  const perms={}; Object.keys(PERM_LABELS).forEach(k=>{const el=$('#perm_'+k);perms[k]=!!(el&&el.classList.contains('on'));});
+  if(id){
+    const s=staffList.find(x=>x.id===id);
+    if(!s)return;
+    s.name=name;s.username=u;s.perms=perms;
+    if(p)s.passHash=await sha256(p+'|'+u);
+  } else {
+    staffList.push({id:uid(),name,username:u,passHash:await sha256(p+'|'+u),perms,active:true});
+  }
+  persistAll(); closeModal(); renderSettings(); toast('ذخیره شد ✅');
+}
+function deleteStaff(id){
+  if(!confirm('این دستیار حذف شود؟'))return;
+  staffList=staffList.filter(s=>s.id!==id);
+  persistAll(); renderSettings();
+}
+
+/* Backup / Restore */
+function backupData(){
+  const data={app:'gym-app',version:3,exportedAt:new Date().toISOString()};
+  DB_KEYS.concat(SYNC_KEYS).forEach(k=>data[k]=dbGet(k,null));
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`backup-${todayJalaliKey().replace(/\//g,'-')}.json`;a.click();URL.revokeObjectURL(url);
+  toast('فایل پشتیبان دانلود شد');
+}
+function restoreData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const data=JSON.parse(r.result);
+    DB_KEYS.concat(SYNC_KEYS).forEach(k=>{if(data[k]!==undefined)dbSet(k,data[k]);});
+    toast('بازیابی شد — در حال بارگذاری…');
+    setTimeout(()=>location.reload(),900);
+  }catch(err){toast('فایل نامعتبر است');}};
+  r.readAsText(f);
+}
+
+/* ================= MODAL / FAB ================= */
+function openModal(){$('#modalBackdrop').classList.add('open');}
+function closeModal(){$('#modalBackdrop').classList.remove('open');}
+function toggleFab(){$('#fabMenu').classList.toggle('open'); $('#fabBtn').classList.toggle('open');}
+function closeFab(){$('#fabMenu').classList.remove('open'); $('#fabBtn').classList.remove('open');}
+
+/* ================= EXPORT: PRINT / PDF / WORD / SHARE ================= */
+function reportTable(headers,rows){
+  if(!rows||!rows.length)rows=[headers.map(()=>'—')];
+  return `<table class="report-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c==null?'—':c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function reportHTML(id){
+  const a=athletes.find(x=>x.id===id); if(!a)return '<div class="report-page"></div>';
+  const p=athletePlans[id]||{workout:[],nutrition:[]};
+  const m=a.measurements||{};
+  const sm=smartAssessment(a);
+  const t=nutritionTotals(id);
+  let h=`<div class="report-page" dir="rtl">`;
+  if(isDemo())h+=`<div class="rep-watermark">نسخه نمایشی</div>`;
+  h+=`<div class="report-header">${reportSettings.logo&&gymSettings.logo?`<img src="${gymSettings.logo}" style="width:52px;height:52px;object-fit:contain">`:''}<h1>${esc(gymSettings.gymName)}</h1><div style="font-size:11px;color:#555">${esc(gymSettings.slogan||'گزارش برنامه ورزشی و تغذیه')}</div></div>`;
+  h+=`<div class="report-meta"><div><b>ورزشکار:</b> ${esc(a.name)}</div><div><b>تاریخ:</b> ${todayJalaliStr()}</div><div><b>قد:</b> ${a.height?faDigits(a.height)+' سانتی‌متر':'—'}</div><div><b>وزن:</b> ${a.weight?faDigits(a.weight)+' کیلوگرم':'—'}</div><div><b>هدف:</b> ${esc(a.goal||'—')}</div><div><b>BMI:</b> ${sm.b?faDigits(sm.b):'—'}</div><div><b>ارزیابی:</b> ${sm.verdict.label}</div>${reportSettings.coach?`<div><b>مربی:</b> ${esc(gymSettings.coachName||'—')}</div>`:''}${reportSettings.contact?`<div><b>تماس:</b> ${esc(gymSettings.phone||'—')}</div>`:''}${reportSettings.contact&&gymSettings.address?`<div><b>آدرس:</b> ${esc(gymSettings.address)}</div>`:''}</div>`;
+  h+=`<div class="rep-sec"><div class="report-section-title">اندازه‌گیری‌های بدنی</div>`+reportTable(['گردن','سینه','کمر','شکم','باسن','بازو','ران','ساق','مچ','چربی بدن'],[['گردن','سینه','کمر','شکم','باسن','بازو','ران','ساق','مچ','چربی'].map(k=>m[k]||'—')])+`</div>`;
+  h+=`<div class="rep-sec"><div class="report-section-title">برنامه تمرینی</div>`+reportTable(['ردیف','حرکت','ست','تکرار','استراحت','توضیحات'],p.workout.map((w,i)=>[faDigits(i+1),esc(w.name),faDigits(w.sets),faDigits(w.reps),w.rest?faDigits(w.rest)+' ثانیه':'—',esc(w.notes||'—')]))+`</div>`;
+  h+=`<div class="rep-sec"><div class="report-section-title">برنامه غذایی</div>`+reportTable(['ردیف','وعده','ماده غذایی','مقدار','واحد'],p.nutrition.map((n,i)=>[faDigits(i+1),esc(n.meal||'—'),esc(n.name),faDigits(n.amount),esc(n.unit||'')]))+((t.count&&(isPro()||isDemo()))?`<div class="rep-totals">مجموع تقریبی روزانه: ${faDigits(t.kcal)} کالری · ${faDigits(t.protein)} گرم پروتئین · ${faDigits(t.carbs)} گرم کربوهیدرات · ${faDigits(t.fat)} گرم چربی</div>`:'')+`</div>`;
+  if(reportSettings.photos&&(progressPhotos[id]||[]).length){
+    h+=`<div class="rep-sec"><div class="report-section-title">عکس‌های پیشرفت</div><div class="rep-photos">${progressPhotos[id].map(x=>`<img src="${x.photo}">`).join('')}</div></div>`;
+  }
+  if(a.notes)h+=`<div class="rep-note">📝 ${esc(a.notes)}</div>`;
+  h+=`</div>`;
+  return h;
+}
+
+function buildPlanText(id){
+  const a=athletes.find(x=>x.id===id);const p=athletePlans[id]||{workout:[],nutrition:[]};
+  return `برنامه ${a.name} — ${gymSettings.gymName}\nمربی: ${gymSettings.coachName}\nتاریخ: ${todayJalaliStr()}\n\nبرنامه تمرینی:\n`+(p.workout.length?p.workout.map((w,i)=>`${faDigits(i+1)}. ${w.name}: ${w.sets} ست × ${w.reps} تکرار${w.notes?' ('+w.notes+')':''}`).join('\n'):'ثبت نشده')+`\n\nبرنامه غذایی:\n`+(p.nutrition.length?p.nutrition.map((n,i)=>`${faDigits(i+1)}. ${n.meal||''} — ${n.name}: ${n.amount} ${n.unit||''}`).join('\n'):'ثبت نشده');
+}
+
+/* ---- Print: preview modal + smart one-page fit ---- */
+function paperDimsPx(paper,orientation){
+  const A4={p:[794,1123],l:[1123,794]}, A5={p:[559,794],l:[794,559]};
+  return (paper==='A5'?A5:A4)[orientation==='landscape'?'l':'p'];
+}
+function pageAvailPx(paper,orientation){
+  const landscape=orientation==='landscape';
+  const hMm=(paper==='A5'?210:297)-20;
+  return Math.round(hMm/25.4*96);
+}
+function printDocHTML(id){
+  const paper=reportSettings.paper==='A5'?'A5':'A4';
+  const ori=reportSettings.orientation==='landscape'?'landscape':'portrait';
+  return `<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><style>
+  @page{size:${paper} ${ori};margin:10mm}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff}
+  body{font-family:'Vazirmatn',Tahoma,sans-serif;color:#111;font-size:11px}
+  .report-page{width:100%;max-width:100%;margin:0 auto;padding:4px;background:#fff}
+  .report-header{text-align:center;border-bottom:2px solid #333;padding-bottom:6px;margin-bottom:8px}
+  .report-header h1{margin:2px 0;font-size:17px}
+  .report-meta{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid #888;margin-bottom:8px}
+  .report-meta div{padding:4px 6px;border:1px solid #ccc;font-size:10px}
+  .rep-sec{break-inside:avoid;page-break-inside:avoid}
+  .report-section-title{font-weight:800;font-size:11.5px;margin:8px 0 4px;padding:4px 7px;background:#efefef;border:1px solid #bbb;break-after:avoid;page-break-after:avoid}
+  .report-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .report-table th,.report-table td{border:1px solid #777;padding:4px 5px;text-align:center;font-size:10px;word-break:break-word}
+  .report-table th{background:#eee;font-weight:800}
+  .report-table tr{break-inside:avoid;page-break-inside:avoid}
+  .rep-photos{display:flex;gap:6px;flex-wrap:wrap}
+  .rep-photos img{height:110px;border:1px solid #999}
+  .rep-note{margin-top:8px;font-size:9.5px;color:#444;border-top:1px dashed #aaa;padding-top:6px}
+  .report-page{position:relative}
+  .rep-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:800;color:rgba(150,150,150,.13);transform:rotate(-24deg);pointer-events:none}
+  .rep-totals{margin-top:6px;background:#f6f2fa;border:1px solid #999;padding:7px 10px;font-size:10px;font-weight:700}
+  @media print{.report-page{padding:0}}
+  </style></head><body>${reportHTML(id)}</body></html>`;
+}
+function openPrintPreview(id){
+  window._pvId=id;
+  $('#pvPaper').value=reportSettings.paper||'A4';
+  $('#pvOrient').value=reportSettings.orientation||'portrait';
+  $('#printModal').classList.add('open');
+  pvLoad();
+}
+function closePrintPreview(){$('#printModal').classList.remove('open');}
+function pvChange(){
+  reportSettings.paper=$('#pvPaper').value;
+  reportSettings.orientation=$('#pvOrient').value;
+  persistAll();
+  pvLoad();
+}
+function pvLoad(){
+  const f=$('#pvFrame'); if(!f)return;
+  f.removeAttribute('srcdoc');
+  f.srcdoc=printDocHTML(window._pvId);
+  f.onload=()=>{
+    try{
+      const d=f.contentDocument;
+      const report=d.querySelector('.report-page');
+      const [w]=paperDimsPx(reportSettings.paper,reportSettings.orientation);
+      const avail=pageAvailPx(reportSettings.paper,reportSettings.orientation);
+      const contentH=report?report.scrollHeight:0;
+      let pages=contentH?Math.ceil(contentH/avail):1;
+      const fitScale=contentH>avail?Math.min(1,avail/contentH):1;
+      const willFit=fitScale>=0.55;
+      $('#pvPages').textContent = `≈ ${faDigits(pages)} صفحه${pages>1&&willFit?' → تک‌صفحه ✓':''}`;
+      const wrap=$('#pvFrameWrap');
+      const cw=wrap.clientWidth-16;
+      const scale=Math.min(1,cw/w);
+      f.style.width=w+'px';
+      f.style.height=Math.round(avail*scale)+'px';
+      f.style.transform=`scale(${scale})`;
+    }catch(e){}
+  };
+}
+function pvPrint(){
+  const f=$('#pvFrame'); if(!f||!f.contentDocument)return;
+  const d=f.contentDocument;
+  const report=d.querySelector('.report-page');
+  const avail=pageAvailPx(reportSettings.paper,reportSettings.orientation);
+  const contentH=report?report.scrollHeight:0;
+  if(report&&contentH>avail){
+    const s=Math.min(1,avail/contentH);
+    if(s>=0.55){report.style.zoom=s;} /* فشرده‌سازی هوشمند در یک صفحه */
+  }
+  try{f.contentWindow.focus(); f.contentWindow.print();}
+  catch(e){toast('خطا در باز کردن پنجره چاپ');}
+}
+function exportPDF(id){
+  if(!window.html2canvas||!window.jspdf){toast('کتابخانه PDF در دسترس نیست — از دکمه چاپ استفاده کن');return;}
+  const paper=reportSettings.paper==='A5'?'a5':'a4';
+  const ori=reportSettings.orientation==='landscape'?'landscape':'portrait';
+  const [pw]=paperDimsPx(reportSettings.paper,reportSettings.orientation);
+  const holder=document.createElement('div');
+  holder.style.cssText=`position:fixed;left:-10000px;top:0;background:#fff;color:#111;width:${pw}px;padding:14px;font-family:Tahoma,sans-serif;`;
+  holder.innerHTML=reportHTML(id);
+  document.body.appendChild(holder);
+  toast('در حال ساخت PDF…');
+  html2canvas(holder,{backgroundColor:'#fff',scale:2}).then(canvas=>{
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF(ori,'pt',paper);
+    const ppw=pdf.internal.pageSize.getWidth(),pph=pdf.internal.pageSize.getHeight();
+    const margin=24,usableW=ppw-margin*2;
+    const scale=usableW/canvas.width;
+    const pageHeightPx=Math.floor((pph-margin*2)/scale);
+    let offset=0,page=0;
+    while(offset<canvas.height){
+      const sliceH=Math.min(pageHeightPx,canvas.height-offset);
+      const c=document.createElement('canvas');
+      c.width=canvas.width;c.height=sliceH;
+      c.getContext('2d').drawImage(canvas,0,offset,canvas.width,sliceH,0,0,canvas.width,sliceH);
+      if(page>0)pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',margin,margin,usableW,sliceH*scale);
+      offset+=sliceH;page++;
+    }
+    const a=athletes.find(x=>x.id===id);
+    pdf.save(`برنامه-${a?a.name:'ورزشکار'}.pdf`);
+    holder.remove();toast('PDF آماده شد ✅');
+  }).catch(()=>{holder.remove();toast('خطا در ساخت PDF');});
+}
+function exportWord(id){
+  const a=athletes.find(x=>x.id===id);
+  const html=`<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:7px;text-align:center}th{background:#eee}</style></head><body>${reportHTML(id)}</body></html>`;
+  const blob=new Blob(['\ufeff',html],{type:'application/msword'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download=`برنامه-${a.name}.doc`;link.click();URL.revokeObjectURL(url);
+  toast('Word آماده شد ✅');
+}
+function sharePlan(id){
+  const text=buildPlanText(id);
+  if(navigator.share)navigator.share({title:'برنامه ورزشی',text}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('متن برنامه کپی شد 📋')).catch(()=>toast('کپی نشد — متن برنامه را دستی کپی کن'));
+  else toast('امکان اشتراک‌گذاری در این مرورگر نیست');
+}
+
+/* ---- اتصال ورزشکار: لینک آنلاین + فایل اتصال ---- */
+async function copyInviteLink(id){
+  if(!requirePro('لینک آنلاین برنامه برای هر ورزشکار'))return;
+  const cfg=syncConfig();
+  if(!cfg.serverUrl||!cfg.clubId){toast('اول در تنظیمات، سرور و کد باشگاه را بساز');return;}
+  const token=await sha256(cfg.secret+id);
+  const url=cfg.serverUrl.replace(/\/$/,'')+`/share/${cfg.clubId}/${id}?t=${token}`;
+  try{
+    await navigator.clipboard.writeText(url);
+    toast('لینک آنلاین برنامه کپی شد 🔗');
+  }catch(e){toast('کپی نشد: '+url);}
+}
+function downloadJoinFile(id){
+  const a=athletes.find(x=>x.id===id);
+  if(!a.pinHash){toast('اول برای این ورزشکار PIN تعیین کن');return;}
+  const cfg=syncConfig();
+  const j={
+    app:'gym-join',version:2,
+    serverUrl:cfg.serverUrl||'',clubId:cfg.clubId||'',secret:cfg.secret||'',
+    gymSettings,athlete:a,plan:athletePlans[id]||{workout:[],nutrition:[]},
+    weight:weightHistory[id]||[],meas:bodyMeasurements[id]||[],
+    photos:progressPhotos[id]||[],habits:habits[id]||{},snotes:sessionNotes[id]||[],
+    serverTime:Date.now()
+  };
+  const blob=new Blob([JSON.stringify(j,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download=`اتصال-${a.name}.json`;link.click();URL.revokeObjectURL(url);
+  toast('فایل اتصال دانلود شد 📁');
+}
+async function joinOnline(){
+  const server=($('#jServer').value||'').trim().replace(/\/$/,'');
+  const code=($('#jCode').value||'').trim();
+  const nc=($('#jNC').value||'').trim();
+  const pin=($('#jPin').value||'').trim();
+  if(!server||!code||!nc||!pin){toast('همه فیلدها را پر کن');return;}
+  const dot=code.indexOf('.');
+  const clubId=dot>=0?code.slice(0,dot):code;
+  const secret=dot>=0?code.slice(dot+1):'';
+  try{
+    const res=await fetch(server+'/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clubId,secret,nationalCode:nc})});
+    const d=await res.json();
+    if(d.error){toast(d.error);return;}
+    if(!d.athlete){toast('پروفایلی با این کد ملی پیدا نشد');return;}
+    if(d.athlete.pinHash!==await sha256(pin)){toast('PIN اشتباه است');return;}
+    applyJoin(d,{serverUrl:server,clubId,secret});
+  }catch(e){toast('سرور در دسترس نیست — از «اتصال با فایل» استفاده کن');}
+}
+function joinFromFile(){
+  const f=$('#jFile').files[0];
+  const pin=($('#jPinF').value||'').trim();
+  if(!f){toast('فایل را انتخاب کن');return;}
+  if(!pin){toast('PIN را وارد کن');return;}
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      const j=JSON.parse(r.result);
+      if(j.app!=='gym-join'||!j.athlete){toast('فایل اتصال معتبر نیست');return;}
+      if(j.athlete.pinHash!==await sha256(pin)){toast('PIN اشتباه است');return;}
+      applyJoin(j,{serverUrl:j.serverUrl||'',clubId:j.clubId||'',secret:j.secret||''});
+    }catch(e){toast('فایل نامعتبر است');}
+  };
+  r.readAsText(f);
+}
+function applyJoin(j,conn){
+  const a=j.athlete;
+  athletes=[a];
+  athletePlans={}; if(a.id)athletePlans[a.id]=j.plan||{workout:[],nutrition:[]};
+  weightHistory={}; if(a.id&&j.weight)weightHistory[a.id]=j.weight;
+  bodyMeasurements={}; if(a.id&&j.meas)bodyMeasurements[a.id]=j.meas;
+  progressPhotos={}; if(a.id&&j.photos)progressPhotos[a.id]=j.photos;
+  habits={}; if(a.id&&j.habits)habits[a.id]=j.habits;
+  sessionNotes={}; if(a.id&&j.snotes)sessionNotes[a.id]=j.snotes;
+  if(j.gymSettings)gymSettings=j.gymSettings;
+  exercises=exercises.length?exercises:defaultExercises();
+  foods=foods.length?foods:defaultFoods();
+  const t=j.serverTime||Date.now();
+  syncMeta={}; syncDirty={};
+  const recs=buildRecs();
+  for(const id of Object.keys(recs)){syncMeta[id]=t; lastJson[id]=JSON.stringify(recs[id]);}
+  dbSet('athletes',athletes);dbSet('athletePlans',athletePlans);dbSet('weightHistory',weightHistory);
+  dbSet('bodyMeasurements',bodyMeasurements);dbSet('progressPhotos',progressPhotos);dbSet('habits',habits);
+  dbSet('sessionNotes',sessionNotes);dbSet('gymSettings',gymSettings);dbSet('syncmeta',syncMeta);dbSet('syncdirty',syncDirty);
+  if(conn.serverUrl&&conn.clubId){
+    const cfg=syncConfig();
+    cfg.serverUrl=conn.serverUrl;cfg.clubId=conn.clubId;cfg.secret=conn.secret;cfg.auto=true;
+    dbSet('sync',cfg);
+  }
+  applyGymBrand();
+  hideAuth();
+  authSuccess({role:'athlete',athleteId:a.id});
+  toast('خوش آمدی! '+a.name+' 👋');
+}
+
+/* ================= SYNC ================= */
+let _syncDebounce=null;
+function scheduleAutoSync(){
+  if(isDemo())return;
+  const cfg=syncConfig();
+  if(!cfg.auto||!cfg.serverUrl||!cfg.clubId)return;
+  if(!navigator.onLine)return;
+  clearTimeout(_syncDebounce);
+  _syncDebounce=setTimeout(()=>syncNow(false),3500);
+}
+function toggleAutoSync(){const cfg=syncConfig();cfg.auto=!cfg.auto;dbSet('sync',cfg);renderSettings();if(cfg.auto)syncNow(true);}
+function saveSyncSettings(){const cfg=syncConfig();cfg.serverUrl=($('#syncServer').value||'').trim();dbSet('sync',cfg);renderSettings();updateSyncUI();}
+function copyClubCode(){
+  const cfg=syncConfig();
+  if(!cfg.clubId){toast('هنوز کد باشگاه ساخته نشده');return;}
+  const code=cfg.clubId+'.'+cfg.secret;
+  if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('کد اتصال کپی شد 📋')).catch(()=>toast(code));
+  else toast(code);
+}
+function markAllDirty(){
+  const now=Date.now();
+  const recs=buildRecs();
+  for(const id of Object.keys(recs)){
+    const t=Math.max(now,(syncMeta[id]||0)+1);
+    syncMeta[id]=t; syncDirty[id]=t;
+  }
+  dbSet('syncmeta',syncMeta); dbSet('syncdirty',syncDirty);
+  updateSyncUI();
+}
+async function ensureClub(){
+  const cfg=syncConfig();
+  if(!cfg.serverUrl){toast('اول آدرس سرور را وارد کن');return;}
+  const url=cfg.serverUrl.replace(/\/$/,'');
+  try{
+    const res=await fetch(url+'/api/club/create',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const d=await res.json();
+    if(d.clubId){
+      cfg.clubId=d.clubId;cfg.secret=d.secret;cfg.auto=true;
+      dbSet('sync',cfg);
+      toast('کد باشگاه ساخته شد ✅');
+      renderSettings();updateSyncUI();
+      markAllDirty();
+      syncNow(true);
+    } else toast(d.error||'خطا در ساخت کد');
+  }catch(e){toast('سرور در دسترس نیست');}
+}
+async function activateLicense(){
+  const code=($('#actCode').value||'').trim().toUpperCase();
+  if(!code){toast('کد فعال‌سازی را وارد کن');return;}
+  const cfg=syncConfig();
+  if(!cfg.serverUrl||!cfg.clubId){toast('اول در تنظیمات به سرور وصل شو و کد باشگاه بساز');return;}
+  const url=cfg.serverUrl.replace(/\/$/,'');
+  try{
+    const r=await fetch(url+'/api/activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clubId:cfg.clubId,secret:cfg.secret,code,fp:deviceFingerprint()})});
+    const d=await r.json();
+    if(d.error){toast(d.error);return;}
+    if(d.license){
+      dbSet('license',Object.assign({},d.license,{verifiedAt:Date.now()}));
+      closeUpgrade();
+      toast('🎉 نسخه حرفه‌ای فعال شد!');
+      if(currentView==='settings')renderSettings();
+      if(currentView==='home')renderHome();
+      refreshAthleteViews(currentAthleteId);
+    }
+    if(d.devices)window._devInfo=d.devices;
+  }catch(e){toast('سرور در دسترس نیست');}
+}
+async function syncNow(verbose){
+  if(isDemo()){updateSyncUI();return null;}
+  const cfg=syncConfig();
+  if(!cfg.serverUrl||!cfg.clubId){if(verbose)toast('اول سرور و کد باشگاه را تنظیم کن');updateSyncUI();return null;}
+  if(!navigator.onLine){if(verbose)toast('آفلاین هستی — بعد از اتصال، خودکار همگام می‌شود ⏳');updateSyncUI();return null;}
+  const url=cfg.serverUrl.replace(/\/$/,'');
+  const pushes=Object.entries(syncDirty).map(([id,t])=>({id,t,v:recValue(id)})).filter(p=>p.v!==undefined);
+  try{
+    const res=await fetch(url+'/api/sync',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        clubId:cfg.clubId,secret:cfg.secret,pushes,since:cfg.lastSyncAt||0,
+        athleteId:SESSION&&SESSION.role==='athlete'?SESSION.athleteId:null,
+        fp:deviceFingerprint()
+      })
+    });
+    const d=await res.json();
+    if(d.error){if(verbose)toast('خطای سرور: '+d.error);updateSyncUI();return null;}
+    (d.pulls||[]).forEach(p=>applyRec(p.id,p.v,p.t));
+    pushes.forEach(p=>delete syncDirty[p.id]);
+    cfg.lastSyncAt=d.serverTime||Date.now();
+    dbSet('sync',cfg); dbSet('syncdirty',syncDirty);
+    if(d.license){dbSet('license',Object.assign({},d.license,{verifiedAt:Date.now()}));}
+    if(d.devices)window._devInfo=d.devices;
+    if(verbose)toast(`همگام شد ✅ (${faDigits((d.pulls||[]).length)} مورد دریافت)`);
+    if(currentView==='settings')renderSettings();
+    if(currentView==='home')renderHome();
+    if(currentView==='athlete-detail')renderAthleteDetail(currentAthleteId);
+    if(currentView==='my')renderMyView();
+    updateSyncUI();
+    return d;
+  }catch(e){
+    if(verbose)toast('سرور در دسترس نیست — بعداً خودکار تلاش می‌شود');
+    updateSyncUI();
+    return null;
+  }
+}
+function updateSyncUI(){
+  const ic=$('#syncIcon'); if(!ic)return;
+  if(isDemo()){ic.textContent='movie';return;}
+  const cfg=syncConfig();
+  const btn=$('#syncBadge');
+  btn.classList.remove('sync-dirty','sync-ok');
+  if(!cfg.serverUrl||!cfg.clubId){ic.textContent='cloud_off';}
+  else if(!navigator.onLine){ic.textContent='wifi_off';}
+  else if(Object.keys(syncDirty).length){ic.textContent='cloud_upload';btn.classList.add('sync-dirty');}
+  else {ic.textContent='cloud_done';btn.classList.add('sync-ok');}
+}
+
+/* ================= INIT ================= */
+/* ================= DEMO SEED ================= */
+function seedDemo(){
+  if(localStorage.getItem('gym_demo_seeded'))return;
+  const now=Date.now();
+  const mkA=(name,phone,gender,goal,h,w,wrist,waist,bf)=>{
+    return {id:uid(),name,nationalCode:'',phone,age:null,gender,goal,notes:'',height:h,weight:w,photo:'',
+      measurements:{neck:null,chest:null,waist,abdomen:null,hip:null,arm:null,thigh:null,calf:null,wrist,bodyFat:bf},
+      pinHash:'',createdAt:now,updatedAt:now};
+  };
+  const a1=mkA('علی محمدی','09121234567','مرد','عضله‌سازی',180,82,17.5,84,14);
+  const a2=mkA('سارا احمدی','09351112233','زن','کاهش وزن',165,64,15,72,26);
+  const a3=mkA('رضا کریمی','09198887766','مرد','افزایش قدرت',175,95,18.5,100,30);
+  athletes=[a1,a2,a3];
+  athletePlans={};
+  athletePlans[a1.id]={workout:[
+    {name:'اسکوات با هالتر',sets:4,reps:10,rest:90,notes:'وزنه متوسط',done:{}},
+    {name:'پرس سینه هالتر',sets:4,reps:10,rest:90,notes:'',done:{}},
+    {name:'زیربغل هالتر خم',sets:3,reps:12,rest:60,notes:'',done:{}}
+  ],nutrition:[
+    {name:'برنج پخته',amount:8,unit:'قاشق غذاخوری',meal:'ناهار'},
+    {name:'سینه مرغ گریل',amount:150,unit:'گرم',meal:'ناهار'},
+    {name:'تخم‌مرغ',amount:3,unit:'عدد',meal:'صبحانه'}
+  ]};
+  athletePlans[a2.id]={workout:[
+    {name:'اسکوات با هالتر',sets:3,reps:15,rest:60,notes:'',done:{}},
+    {name:'پلانک',sets:3,reps:1,rest:45,notes:'۴۵ ثانیه نگه دار',done:{}}
+  ],nutrition:[
+    {name:'ماست کم‌چرب',amount:1,unit:'لیوان',meal:'صبحانه'},
+    {name:'موز',amount:1,unit:'عدد',meal:'میان‌وعده'}
+  ]};
+  athletePlans[a3.id]={workout:[{name:'پرس پا',sets:5,reps:8,rest:120,notes:'سنگین',done:{}}],nutrition:[]};
+  const mk=(n,w)=>{const out=[];for(let i=0;i<n;i++){const d=new Date(now-i*7*864e5);const[jy,jm,jd]=gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());out.push({date:`${jy}/${String(jm).padStart(2,'0')}/${String(jd).padStart(2,'0')}`,weight:+(w+i*0.4).toFixed(1)});}return out.reverse();};
+  weightHistory={[a1.id]:mk(6,84),[a2.id]:mk(6,67),[a3.id]:mk(6,92)};
+  const tk=todayJalaliKey();
+  bodyMeasurements={[a1.id]:[{date:tk,waist:84,wrist:17.5,bodyFat:14}],[a2.id]:[{date:tk,waist:72,wrist:15,bodyFat:26}],[a3.id]:[{date:tk,waist:100,wrist:18.5,bodyFat:30}]};
+  habits={[a1.id]:{},[a2.id]:{},[a3.id]:{}};
+  sessionNotes={[a1.id]:[{date:tk,text:'این داده‌ها نمایشی هستند — برای استفاده واقعی نسخه کامل را تهیه کن.'}],[a2.id]:[], [a3.id]:[]};
+  progressPhotos={[a1.id]:[], [a2.id]:[], [a3.id]:[]};
+  templates={workout:[{id:uid(),name:'قالب نمونه — مبتدی',items:JSON.parse(JSON.stringify(athletePlans[a1.id].workout))}],nutrition:[]};
+  persistAll();
+  localStorage.setItem('gym_demo_seeded','1');
+}
+
+/* بررسی خودکار لود شدن فایل‌های برنامه */
+async function assetSelfCheck(){
+  const missing=[];
+  if(typeof window.Chart==='undefined')missing.push('chart.umd.min.js');
+  if(typeof window.jspdf==='undefined')missing.push('jspdf.umd.min.js');
+  if(typeof window.html2canvas==='undefined')missing.push('html2canvas.min.js');
+  try{
+    await document.fonts.ready;
+    if(!document.fonts.check('24px "Material Icons Round"'))missing.push('فونت آیکون‌ها');
+    if(!document.fonts.check('16px Vazirmatn'))missing.push('فونت وزیرمتن');
+  }catch(e){}
+  const el=$('#assetAlert');
+  if(el&&missing.length){
+    el.innerHTML='⚠️ بعضی از فایل‌های برنامه لود نشدند: '+missing.join('، ')+' — همه فایل‌های ZIP را دقیقاً کنار index.html (در یک سطح، بدون پوشه) آپلود کن.';
+    el.classList.add('show');
+  } else if(el){el.classList.remove('show');}
+}
+
+function init(){
+  applyThemePreference(dbGet('theme','dark'));
+  applyGymBrand();
+  renderSettings();
+  applyRoleUI();
+  updateSyncUI();
+  if(isDemo())seedDemo();
+  initLastJson();
+  /* ورود */
+  if(SESSION){
+    if(SESSION.role==='coach'){
+      if(securitySettings.enabled&&!isDemo())showAuth('unlock');
+    } else if(SESSION.role==='staff'){
+      showAuth('unlock');
+    } else {
+      showAuth('unlock');
+    }
+  } else {
+    if(isDemo())setSession({role:'coach'});
+    else showAuth('login');
+  }
+  go(SESSION&&SESSION.role==='athlete'?'my':'home');
+  setTimeout(assetSelfCheck,1500);
+  /* سینک دوره‌ای */
+  setInterval(()=>{
+    if(document.visibilityState==='visible'&&!isDemo()&&syncConfig().auto&&navigator.onLine)syncNow(false);
+  },120000);
+  window.addEventListener('online',()=>{updateSyncUI();if(!isDemo()&&syncConfig().auto)syncNow(false);});
+  window.addEventListener('offline',()=>updateSyncUI());
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('message',e=>{
+      if(e.data&&e.data.type==='do-sync'&&!isDemo())syncNow(false);
+    });
+  }
+}
+init();
+</script>
+
+<!-- SERVICE WORKER REGISTER -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => {
+          console.log('Service Worker registered', reg);
+          /* فعال‌سازی همگام‌سازی پس‌زمینه در مرورگرهایی که پشتیبانی می‌کنند */
+          if (reg.sync && 'sync' in reg) {
+            reg.sync.register('gym-sync').catch(()=>{});
+          }
+        })
+        .catch(err => console.error('Service Worker failed', err));
+    });
+  }
+</script>
+</body>
+</html>
